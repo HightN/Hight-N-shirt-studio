@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FiveM Shirt Studio Pro — Hight-N Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        gamer: {
+                            950: '#08080a',
+                            900: '#0f0f12',
+                            850: '#16161b',
+                            800: '#1e1e24',
+                            700: '#2d2d35'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #08080a;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f0f12; }
+        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+        .checker-bg {
+            background-image:
+                linear-gradient(45deg, #1a1a1f 25%, transparent 25%),
+                linear-gradient(-45deg, #1a1a1f 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #1a1a1f 75%),
+                linear-gradient(-45deg, transparent 75%, #1a1a1f 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+    </style>
+</head>
+<body class="bg-gamer-950 text-white min-h-screen flex flex-col">
+
+    <!-- ==================== SPLASH SCREEN ==================== -->
+    <div id="splashScreen" class="fixed inset-0 z-[100] bg-gamer-950 flex flex-col items-center justify-center p-6">
+        <div class="max-w-md w-full text-center space-y-6">
+            <!-- Locked Shop Logo -->
+            <div class="flex flex-col items-center justify-center">
+                <img src="logo.png" alt="Hight N Logo" class="h-28 w-auto object-contain drop-shadow-[0_0_25px_rgba(245,158,11,0.45)]"
+                     onerror="this.style.display='none'; document.getElementById('splashLogoFallback').classList.remove('hidden');">
+                <div id="splashLogoFallback" class="hidden flex flex-col items-center">
+                    <svg viewBox="0 0 260 110" class="w-60 h-auto drop-shadow-[0_0_20px_rgba(245,158,11,0.4)]">
+                        <defs>
+                            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fde047"/>
+                                <stop offset="50%" stop-color="#f59e0b"/>
+                                <stop offset="100%" stop-color="#b45309"/>
+                            </linearGradient>
+                            <linearGradient id="silverGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="100%" stop-color="#a1a1aa"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Crown -->
+                        <path d="M52 28 L60 10 L74 22 L88 8 L96 28 Z" fill="url(#goldGrad)" stroke="#000" stroke-width="2"/>
+                        <!-- Hight -->
+                        <text x="18" y="80" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="52" fill="url(#silverGrad)" stroke="#000" stroke-width="3">Hight</text>
+                        <!-- N -->
+                        <text x="172" y="84" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="68" fill="url(#goldGrad)" stroke="#000" stroke-width="3">N</text>
+                        <path d="M24 90 Q130 78 232 94" stroke="url(#goldGrad)" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">FiveM Shirt <span class="text-amber-400">Studio Pro</span></h1>
+                <p class="text-xs sm:text-sm text-zinc-400">เครื่องมือออกแบบเสื้อ FiveM ครบวงจร โดย Hight-N Studio</p>
+            </div>
+
+            <button onclick="enterLoginScreen()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-600 hover:brightness-110 text-black font-bold text-sm shadow-[0_0_25px_rgba(245,158,11,0.35)] transition cursor-pointer flex items-center justify-center gap-2">
+                <i data-lucide="log-in" class="w-4 h-4"></i>
+                กดเพื่อเข้าสู่ระบบ
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== LOGIN SCREEN ==================== -->
+    <div id="loginScreen" class="fixed inset-0 z-[90] bg-gamer-950/95 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="bg-gamer-900 border border-amber-500/30 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-5">
+            <div class="flex flex-col items-center text-center space-y-2">
+                <img src="logo.png" alt="Hight N" class="h-14 w-auto object-contain"
+                     onerror="this.style.display='none'; document.getElementById('loginLogoFallback').classList.remove('hidden');">
+                <div id="loginLogoFallback" class="hidden text-xl font-extrabold italic tracking-tight">
+                    <span class="text-white">Hight</span> <span class="text-amber-400">N</span>
+                </div>
+                <h2 class="text-lg font-bold text-white">เข้าสู่ระบบสตูดิโอ</h2>
+                <p class="text-xs text-zinc-400">กรอกรหัสผ่านร้านค้า หรืออีเมลที่ได้รับอนุญาต</p>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-[11px] text-zinc-400 mb-1">รหัสผ่านเข้าใช้งาน (Passcode)</label>
+                    <input type="password" id="passcodeInput" placeholder="กรอกรหัส"
+                           onkeydown="if(event.key==='Enter') verifyPasscode()"
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-gamer-850 border border-gamer-700 focus:border-amber-500 outline-none text-sm text-white">
+                </div>
+                <button onclick="verifyPasscode()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition cursor-pointer">
+                    ยืนยันรหัสผ่าน
+                </button>
+                <p id="loginError" class="text-xs text-red-400 text-center hidden"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN HEADER ==================== -->
+    <header class="bg-gamer-900 border-b border-gamer-700 px-4 py-2.5 flex items-center justify-between gap-3 sticky top-0 z-40">
+        <div class="flex items-center gap-3 min-w-0">
+            <img src="logo.png" alt="Hight N" class="h-9 w-auto object-contain shrink-0"
+                 onerror="this.style.display='none'; document.getElementById('headerLogoFallback').classList.remove('hidden');">
+            <div id="headerLogoFallback" class="hidden px-2 py-1 rounded-lg bg-gamer-850 border border-amber-500/40 font-black italic text-sm shrink-0">
+                <span class="text-white">Hight</span><span class="text-amber-400">N</span>
+            </div>
+            <div class="truncate">
+                <h1 class="text-sm sm:text-base font-bold text-white truncate">Hight-N <span class="text-amber-400">Studio</span></h1>
+                <p class="text-[10px] text-zinc-400 hidden sm:block">ออกแบบเสื้อ FiveM • 1024 × 1024 px</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+            <!-- Admin Button (Visible only when logged in as DEV06) -->
+            <button id="adminHeaderBtn" onclick="openAdminModal()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 text-xs font-bold cursor-pointer transition">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">หลังบ้าน</span>
+            </button>
+
+            <button onclick="openExportModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold cursor-pointer transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>ส่งออก</span>
+            </button>
+
+            <button onclick="lockStudio()" title="ออกจากระบบ" class="p-2 rounded-xl bg-gamer-850 hover:bg-gamer-800 border border-gamer-700 text-zinc-300 hover:text-amber-300 cursor-pointer transition">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== STUDIO WORKSPACE ==================== -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 max-w-[1600px] w-full mx-auto">
+
+        <!-- LEFT SIDEBAR: Tools & Upload -->
+        <aside class="lg:col-span-3 bg-gamer-900 border border-gamer-700 rounded-2xl p-4 space-y-4 h-fit">
+            <div class="space-y-2">
+                <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> เพิ่มองค์ประกอบ
+                </h3>
+                <label class="w-full py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/60 text-xs font-bold text-amber-300 flex items-center justify-center gap-2 cursor-pointer transition">
+                    <i data-lucide="shirt" class="w-4 h-4 text-amber-400"></i>
+                    นำเข้าไฟล์เสื้อฐาน (1024×1024)
+                    <input type="file" id="baseUpload" accept="image/*" class="hidden" onchange="handleBaseShirtUpload(event)">
+                </label>
+                <label class="w-full py-2.5 px-3 rounded-xl bg-gamer-850 hover:bg-gamer-800 border border-dashed border-amber-500/50 text-xs font-medium text-white flex items-center justify-center gap-2 cursor-pointer transition">
+                    <i data-lucide="image-plus" class="w-4 h-4 text-amber-400"></i>
+                    อัปโหลดรูปภาพ / ลายเสื้อ
+                    <input type="file" id="imageUpload" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                </label>
+                <button type="button" onclick="openPresetModal()" class="w-full py-2.5 px-3 rounded-xl bg-gamer-850 hover:bg-gamer-800 border border-amber-500/40 text-xs font-semibold text-amber-300 flex items-center justify-center gap-2 cursor-pointer transition">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+                    คลังลายสำเร็จรูป (Presets)
+                </button>
+                <div class="flex gap-2">
+                    <input type="text" id="textInput" placeholder="พิมพ์ข้อความ..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-gamer-850 border border-gamer-700 focus:border-amber-500 outline-none text-xs text-white">
+                    <button onclick="addTextLayer()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs cursor-pointer shrink-0">เพิ่ม</button>
+                </div>
+            </div>
+
+            <div class="border-t border-gamer-700 pt-3 space-y-2.5">
+                <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <i data-lucide="palette" class="w-3.5 h-3.5"></i> เครื่องมือวาด
+                </h3>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button id="toolMove" onclick="setTool('move')" class="py-2 rounded-xl bg-amber-500 text-black font-bold text-[11px] flex flex-col items-center gap-1 cursor-pointer">
+                        <i data-lucide="mouse-pointer-2" class="w-4 h-4"></i> ย้าย
+                    </button>
+                    <button id="toolBrush" onclick="setTool('brush')" class="py-2 rounded-xl bg-gamer-850 border border-gamer-700 text-zinc-300 font-medium text-[11px] flex flex-col items-center gap-1 cursor-pointer">
+                        <i data-lucide="brush" class="w-4 h-4"></i> แปรง
+                    </button>
+                    <button id="toolEraser" onclick="setTool('eraser')" class="py-2 rounded-xl bg-gamer-850 border border-gamer-700 text-zinc-300 font-medium text-[11px] flex flex-col items-center gap-1 cursor-pointer">
+                        <i data-lucide="eraser" class="w-4 h-4"></i> ลบ
+                    </button>
+                    <button id="toolBucket" onclick="setTool('bucket')" class="py-2 rounded-xl bg-gamer-850 border border-gamer-700 text-zinc-300 font-medium text-[11px] flex flex-col items-center gap-1 cursor-pointer">
+                        <i data-lucide="paint-bucket" class="w-4 h-4"></i> ถังสี
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="text-zinc-400">สีแปรง</span>
+                    <input type="color" id="brushColor" value="#f59e0b" class="w-9 h-8 rounded-lg bg-transparent border border-gamer-700 cursor-pointer">
+                </div>
+
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[11px] text-zinc-400">
+                        <span>ขนาดหัวแปรง</span>
+                        <span id="brushSizeVal" class="text-amber-300 font-mono">12px</span>
+                    </div>
+                    <input type="range" id="brushSize" min="2" max="80" value="12" oninput="document.getElementById('brushSizeVal').textContent=this.value+'px'" class="w-full accent-amber-500 cursor-pointer">
+                </div>
+
+                <div class="flex items-center justify-between gap-2 text-xs pt-1">
+                    <span class="text-zinc-400">สีพื้นเสื้อ</span>
+                    <input type="color" id="baseShirtColor" value="#121216" oninput="render()" class="w-9 h-8 rounded-lg bg-transparent border border-gamer-700 cursor-pointer">
+                </div>
+
+                <!-- Color Tone Shift (เปลี่ยนสีทั้งโทน) -->
+                <div class="border-t border-gamer-700 pt-2.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-amber-400 flex items-center gap-1">
+                            <i data-lucide="sliders" class="w-3 h-3"></i> เปลี่ยนสีทั้งโทน
+                        </span>
+                        <button type="button" onclick="resetColorTone()" class="text-[10px] text-zinc-400 hover:text-amber-300 cursor-pointer">รีเซ็ต</button>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[10px] text-zinc-400">
+                            <span>เฉดสี (Hue)</span>
+                            <span id="toneHueVal" class="text-amber-300 font-mono">0°</span>
+                        </div>
+                        <input type="range" id="toneHue" min="-180" max="180" value="0" oninput="updateColorTone()" class="w-full accent-amber-500 cursor-pointer">
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[10px] text-zinc-400">
+                            <span>ความสด (Saturation)</span>
+                            <span id="toneSatVal" class="text-amber-300 font-mono">100%</span>
+                        </div>
+                        <input type="range" id="toneSat" min="0" max="200" value="100" oninput="updateColorTone()" class="w-full accent-amber-500 cursor-pointer">
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[10px] text-zinc-400">
+                            <span>ความสว่าง (Brightness)</span>
+                            <span id="toneBrightVal" class="text-amber-300 font-mono">100%</span>
+                        </div>
+                        <input type="range" id="toneBright" min="30" max="200" value="100" oninput="updateColorTone()" class="w-full accent-amber-500 cursor-pointer">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Template Guide & Symmetry -->
+            <div class="border-t border-gamer-700 pt-3 space-y-2.5">
+                <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> ตาราง Guide & สมมาตร
+                </h3>
+                <select id="templateType" onchange="render()" class="w-full px-3 py-2 rounded-xl bg-gamer-850 border border-gamer-700 outline-none text-xs text-white cursor-pointer">
+                    <option value="tshirt">เสื้อยืด (T-Shirt UV)</option>
+                    <option value="hoodie">เสื้อฮู้ด (Hoodie UV)</option>
+                </select>
+                <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
+                    <input type="checkbox" id="showGuide" checked onchange="render()" class="accent-amber-500 w-4 h-4 rounded cursor-pointer">
+                    แสดงเส้นแพทเทิร์น (Guide)
+                </label>
+                <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
+                    <input type="checkbox" id="sleeveSymmetry" checked class="accent-amber-500 w-4 h-4 rounded cursor-pointer">
+                    สมมาตรแขน (ซ้าย-ขวาเท่ากัน)
+                </label>
+            </div>
+        </aside>
+
+        <!-- CENTER: Main Canvas -->
+        <section class="lg:col-span-6 bg-gamer-900 border border-gamer-700 rounded-2xl p-3 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-gamer-850 border border-gamer-700 rounded-xl px-3 py-2">
+                <div class="flex items-center gap-2 text-xs text-zinc-300">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                    <span class="font-mono font-semibold">1024 × 1024 px</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <!-- Zoom Controls -->
+                    <div class="flex items-center bg-gamer-800 border border-gamer-700 rounded-lg overflow-hidden mr-1">
+                        <button type="button" onclick="adjustZoom(-0.15)" title="ซูมออก" class="px-2 py-1 hover:bg-gamer-700 text-xs text-zinc-200 cursor-pointer">−</button>
+                        <button type="button" id="zoomVal" onclick="resetZoom()" title="รีเซ็ตซูม 100%" class="px-2 py-1 text-[11px] font-mono text-amber-300 hover:bg-gamer-700 cursor-pointer min-w-[46px]">100%</button>
+                        <button type="button" onclick="adjustZoom(0.15)" title="ซูมเข้า" class="px-2 py-1 hover:bg-gamer-700 text-xs text-zinc-200 cursor-pointer">+</button>
+                    </div>
+                    <button id="btnUndo" onclick="undo()" title="ย้อนกลับ (Ctrl+Z)" class="px-2.5 py-1 rounded-lg bg-gamer-800 hover:bg-gamer-700 disabled:opacity-40 text-xs text-zinc-200 cursor-pointer flex items-center gap-1">
+                        <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button id="btnRedo" onclick="redo()" title="ทำซ้ำ (Ctrl+Y)" class="px-2.5 py-1 rounded-lg bg-gamer-800 hover:bg-gamer-700 disabled:opacity-40 text-xs text-zinc-200 cursor-pointer flex items-center gap-1">
+                        <i data-lucide="redo-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button onclick="centerSelected('x')" class="px-2.5 py-1 rounded-lg bg-gamer-800 hover:bg-gamer-700 text-[11px] text-zinc-200 cursor-pointer">กลาง X</button>
+                    <button onclick="centerSelected('y')" class="px-2.5 py-1 rounded-lg bg-gamer-800 hover:bg-gamer-700 text-[11px] text-zinc-200 cursor-pointer">กลาง Y</button>
+                    <button onclick="clearAllCanvas()" class="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-[11px] text-red-300 font-semibold cursor-pointer">ล้างทั้งหมด</button>
+                </div>
+            </div>
+
+            <div id="canvasViewport" class="checker-bg rounded-xl border border-gamer-700 p-2 flex items-center justify-center overflow-auto max-h-[74vh]">
+                <div id="canvasZoomWrap" class="flex items-center justify-center transition-transform duration-100 origin-center" style="transform: scale(1);">
+                    <canvas id="mainCanvas" class="w-full max-w-[680px] aspect-square rounded-lg shadow-2xl touch-none"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT SIDEBAR: Layers & Properties -->
+        <aside class="lg:col-span-3 bg-gamer-900 border border-gamer-700 rounded-2xl p-4 space-y-4 h-fit">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <i data-lucide="layers" class="w-3.5 h-3.5"></i> เลเยอร์ (LAYERS)
+                </h3>
+                <span id="layerCount" class="text-[11px] font-mono text-zinc-400">0</span>
+            </div>
+
+            <div id="layersList" class="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                <p class="text-xs text-zinc-500 text-center py-6">ยังไม่มีเลเยอร์ เพิ่มรูปหรือข้อความด้านซ้ายครับ</p>
+            </div>
+
+            <div id="layerControls" class="hidden border-t border-gamer-700 pt-3 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-zinc-300">ปรับแต่งเลเยอร์ที่เลือก</span>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="mirrorSelectedToOppositeSleeve()" title="คัดลอกไปแขนอีกข้าง (สมมาตร)" class="p-1.5 rounded-lg bg-gamer-850 hover:bg-gamer-800 border border-gamer-700 text-zinc-300 hover:text-amber-300 cursor-pointer">
+                            <i data-lucide="flip-horizontal" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="deleteSelectedLayer()" title="ลบเลเยอร์" class="p-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 cursor-pointer">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="btnRemoveBg" onclick="openBgRemoveModal()" class="w-full py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/50 text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition">
+                    <i data-lucide="eraser" class="w-3.5 h-3.5"></i> ลบพื้นหลังรูปภาพนี้
+                </button>
+
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[11px] text-zinc-400">
+                        <span>ขนาด (Scale)</span>
+                        <span id="layerScaleVal" class="text-amber-300 font-mono">100%</span>
+                    </div>
+                    <input type="range" id="layerScale" min="10" max="300" value="100" oninput="updateSelectedLayerProp('scale', this.value)" class="w-full accent-amber-500 cursor-pointer">
+                </div>
+
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[11px] text-zinc-400">
+                        <span>หมุน (Rotation)</span>
+                        <span id="layerRotVal" class="text-amber-300 font-mono">0°</span>
+                    </div>
+                    <input type="range" id="layerRot" min="-180" max="180" value="0" oninput="updateSelectedLayerProp('rotation', this.value)" class="w-full accent-amber-500 cursor-pointer">
+                </div>
+
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[11px] text-zinc-400">
+                        <span>ความโปร่งใส (Opacity)</span>
+                        <span id="layerOpacityVal" class="text-amber-300 font-mono">100%</span>
+                    </div>
+                    <input type="range" id="layerOpacity" min="10" max="100" value="100" oninput="updateSelectedLayerProp('opacity', this.value)" class="w-full accent-amber-500 cursor-pointer">
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- ==================== EXPORT .YDD / .YTD MODAL ==================== -->
+    <div id="exportModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[75] hidden items-center justify-center p-4">
+        <div class="bg-gamer-900 border border-amber-500/40 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-gamer-700 pb-3">
+                <h2 class="text-base font-bold flex items-center gap-2 text-amber-300">
+                    <i data-lucide="download" class="w-5 h-5"></i>
+                    ส่งออกไฟล์เสื้อ FiveM
+                </h2>
+                <button onclick="closeExportModal()" class="text-zinc-400 hover:text-white p-1 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-[11px] text-zinc-400 mb-1">ชื่อไฟล์เสื้อ</label>
+                    <input type="text" id="exportFileName" value="hightn_shirt_01" class="w-full px-3 py-2 rounded-xl bg-gamer-850 border border-gamer-700 outline-none text-white font-mono">
+                </div>
+                <div class="grid grid-cols-1 gap-2">
+                    <button onclick="exportCanvasPNG('png')" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold cursor-pointer">ดาวน์โหลด .PNG (Replace ใน OpenIV)</button>
+                    <button onclick="exportCanvasPNG('ytd')" class="w-full py-2 rounded-xl bg-gamer-850 hover:bg-gamer-800 border border-amber-500/40 text-amber-300 font-semibold cursor-pointer">ดาวน์โหลดชื่อไฟล์ .YTD</button>
+                    <button onclick="exportCanvasPNG('ydd')" class="w-full py-2 rounded-xl bg-gamer-850 hover:bg-gamer-800 border border-gamer-700 text-zinc-300 font-semibold cursor-pointer">ดาวน์โหลดชื่อไฟล์ .YDD</button>
+                    <button onclick="downloadFxManifest()" class="w-full py-2 rounded-xl bg-gamer-850 hover:bg-gamer-800 border border-gamer-700 text-zinc-300 font-semibold cursor-pointer">ดาวน์โหลด fxmanifest.lua</button>
+                </div>
+                <p class="text-[11px] text-zinc-500 leading-relaxed">หมายเหตุ: นำไฟล์ <strong>.PNG</strong> ไปกด Replace ลงในไฟล์ .ytd ต้นฉบับผ่านโปรแกรม OpenIV เพื่อความสมบูรณ์ในเกมครับ</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PRESET DESIGNS MODAL (คลังลายสำเร็จรูป) ==================== -->
+    <div id="presetModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[78] hidden items-center justify-center p-4">
+        <div class="bg-gamer-900 border border-amber-500/40 rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-gamer-700 pb-3">
+                <h2 class="text-base font-bold flex items-center gap-2 text-amber-300">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    คลังลายสำเร็จรูป (FiveM Presets)
+                </h2>
+                <button onclick="closePresetModal()" class="text-zinc-400 hover:text-white p-1 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-gamer-850 border border-gamer-700 rounded-xl px-3.5 py-2.5">
+                <div class="flex items-center gap-2 text-xs text-zinc-300">
+                    <span>สีลายที่ต้องการเพิ่ม:</span>
+                    <input type="color" id="presetColor" value="#ffffff" onchange="renderPresetGrid()" class="w-8 h-7 rounded-lg bg-transparent border border-gamer-700 cursor-pointer">
+                </div>
+                <div class="flex items-center gap-2 text-xs text-zinc-300">
+                    <span>ตำแหน่งวาง:</span>
+                    <select id="presetTarget" class="px-2.5 py-1.5 rounded-lg bg-gamer-900 border border-gamer-700 text-xs text-white outline-none cursor-pointer">
+                        <option value="front">ด้านหน้า (Front)</option>
+                        <option value="back">ด้านหลัง (Back)</option>
+                        <option value="sleeveL">แขนซ้าย (L-Sleeve)</option>
+                        <option value="sleeveR">แขนขวา (R-Sleeve)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="presetGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN MODAL (หลังบ้าน DEV06) ==================== -->
+    <div id="adminModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[80] hidden items-center justify-center p-4">
+        <div class="bg-gamer-900 border border-amber-500/40 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-gamer-700 pb-3">
+                <h2 class="text-base font-bold flex items-center gap-2 text-amber-300">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    ระบบหลังบ้าน (Admin Panel)
+                </h2>
+                <button onclick="closeAdminModal()" class="text-zinc-400 hover:text-white p-1 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <!-- จัดการรหัสผ่านเข้าใช้งาน -->
+            <div class="space-y-2.5">
+                <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider">รหัสผ่านที่อนุญาต (Passcodes)</h3>
+                <div class="flex gap-2">
+                    <input type="text" id="newPasscodeInput" placeholder="เพิ่มรหัสผ่านใหม่..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-gamer-850 border border-gamer-700 focus:border-amber-500 outline-none text-xs text-white font-mono">
+                    <button onclick="addPasscode()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs cursor-pointer shrink-0">เพิ่มรหัส</button>
+                </div>
+                <div id="adminPasscodeList" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- ประวัติการเข้าสู่ระบบ -->
+            <div class="border-t border-gamer-700 pt-3 space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider">ประวัติการเข้าใช้งานล่าสุด</h3>
+                    <button onclick="clearLoginLogs()" class="text-[11px] text-red-400 hover:text-red-300 cursor-pointer">ล้างประวัติ</button>
+                </div>
+                <div id="adminLogsList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- ประวัติการส่งออก / ดาวน์โหลดไฟล์ -->
+            <div class="border-t border-gamer-700 pt-3 space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold text-amber-300 uppercase tracking-wider">ประวัติการส่งออก / ดาวน์โหลด</h3>
+                    <button onclick="clearExportLogs()" class="text-[11px] text-red-400 hover:text-red-300 cursor-pointer">ล้างประวัติ</button>
+                </div>
+                <div id="adminExportLogsList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== EXPORT IMAGE PREVIEW MODAL ==================== -->
+    <div id="exportPreviewModal" onclick="if(event.target===this) closeExportPreview()" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[110] hidden items-center justify-center p-4">
+        <div class="bg-gamer-900 border border-amber-500/40 rounded-2xl max-w-2xl w-full p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between border-b border-gamer-700 pb-2.5">
+                <div class="min-w-0 pr-3">
+                    <h3 id="exportPreviewTitle" class="text-sm font-bold text-amber-300 font-mono truncate">preview.png</h3>
+                    <p id="exportPreviewMeta" class="text-[11px] text-zinc-400"></p>
+                </div>
+                <button onclick="closeExportPreview()" class="text-zinc-400 hover:text-white p-1 cursor-pointer shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="checker-bg rounded-xl border border-gamer-700 p-2 flex items-center justify-center max-h-[70vh] overflow-auto">
+                <img id="exportPreviewImg" src="" alt="Preview" class="max-w-full max-h-[65vh] rounded-lg object-contain">
+            </div>
+            <div class="flex justify-end gap-2">
+                <a id="exportPreviewDownload" href="" download="" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> ดาวน์โหลดรูปนี้
+                </a>
+                <button onclick="closeExportPreview()" class="px-4 py-2 rounded-xl bg-gamer-850 hover:bg-gamer-800 border border-gamer-700 text-zinc-200 text-xs font-semibold cursor-pointer">ปิด</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Message -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[120] hidden px-4 py-2.5 rounded-xl bg-gamer-900 border border-amber-500/50 text-amber-300 text-xs font-semibold shadow-2xl"></div>
+
+    <!-- ==================== SCRIPT ==================== -->
+    <script>
+        const ADMIN_PASSCODE = 'DEV06';
+        const DEFAULT_PASSCODES = ['SPXSHOP'];
+        let ACCESS_PASSCODES = JSON.parse(localStorage.getItem('hightn_passcodes') || 'null') || [...DEFAULT_PASSCODES];
+        let LOGIN_LOGS = JSON.parse(localStorage.getItem('hightn_logs') || '[]');
+        let EXPORT_LOGS = JSON.parse(localStorage.getItem('hightn_export_logs') || '[]');
+        let currentUserCode = 'GUEST';
+        let isAdminMode = false;
+
+        const canvasSize = 1024;
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        const paintCanvas = document.createElement('canvas');
+        const pctx = paintCanvas.getContext('2d');
+
+        let layers = [];
+        let selectedLayerIndex = -1;
+        let currentTool = 'move';
+        let isDrawing = false;
+        let isDraggingLayer = false;
+        let dragOffsetX = 0, dragOffsetY = 0;
+        let lastDrawX = 0, lastDrawY = 0;
+        let historyStack = [];
+        let redoStack = [];
+        const MAX_HISTORY = 25;
+        let canvasZoom = 1;
+        let zoomOriginX = 50;
+        let zoomOriginY = 50;
+
+        function adjustZoom(delta, clientX = null, clientY = null) {
+            const oldZoom = canvasZoom;
+            canvasZoom = Math.min(10, Math.max(0.25, +(canvasZoom + delta).toFixed(2)));
+            if (canvasZoom === oldZoom) return;
+
+            if (clientX !== null && clientY !== null) {
+                const rect = canvas.getBoundingClientRect();
+                if (rect.width > 0 && rect.height > 0) {
+                    const relX = ((clientX - rect.left) / rect.width) * 100;
+                    const relY = ((clientY - rect.top) / rect.height) * 100;
+                    zoomOriginX = Math.max(0, Math.min(100, relX));
+                    zoomOriginY = Math.max(0, Math.min(100, relY));
+                }
+            }
+            applyZoom();
+        }
+
+        function resetZoom() {
+            canvasZoom = 1;
+            zoomOriginX = 50;
+            zoomOriginY = 50;
+            applyZoom();
+        }
+
+        function applyZoom() {
+            const wrap = document.getElementById('canvasZoomWrap');
+            const label = document.getElementById('zoomVal');
+            if (wrap) {
+                wrap.style.transformOrigin = `${zoomOriginX}% ${zoomOriginY}%`;
+                wrap.style.transform = `scale(${canvasZoom})`;
+            }
+            if (label) label.textContent = Math.round(canvasZoom * 100) + '%';
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+        }
+
+        function saveAuthData() {
+            localStorage.setItem('hightn_passcodes', JSON.stringify(ACCESS_PASSCODES));
+            localStorage.setItem('hightn_logs', JSON.stringify(LOGIN_LOGS.slice(0, 30)));
+            try {
+                localStorage.setItem('hightn_export_logs', JSON.stringify(EXPORT_LOGS.slice(0, 20)));
+            } catch (e) {
+                // หากพื้นที่เต็ม ให้เก็บเฉพาะข้อมูลข้อความโดยตัด thumbnail เก่าออก
+                EXPORT_LOGS = EXPORT_LOGS.slice(0, 10).map((item, i) => i > 3 ? { ...item, thumb: '' } : item);
+                localStorage.setItem('hightn_export_logs', JSON.stringify(EXPORT_LOGS));
+            }
+        }
+
+        function addLoginLog(code) {
+            const now = new Date().toLocaleString('th-TH');
+            LOGIN_LOGS.unshift({ code, time: now });
+            saveAuthData();
+        }
+
+        function addExportLog(fileName, ext, thumb = '') {
+            const now = new Date().toLocaleString('th-TH');
+            EXPORT_LOGS.unshift({
+                fileName,
+                ext: ext.toUpperCase(),
+                user: currentUserCode,
+                time: now,
+                thumb
+            });
+            saveAuthData();
+        }
+
+        function updateAdminButtonVisibility() {
+            const btn = document.getElementById('adminHeaderBtn');
+            if (isAdminMode) {
+                btn.classList.remove('hidden');
+                btn.classList.add('flex');
+            } else {
+                btn.classList.add('hidden');
+                btn.classList.remove('flex');
+            }
+        }
+
+        function enterLoginScreen() {
+            document.getElementById('splashScreen').classList.add('hidden');
+            const login = document.getElementById('loginScreen');
+            login.classList.remove('hidden');
+            login.classList.add('flex');
+            document.getElementById('passcodeInput').focus();
+        }
+
+        function verifyPasscode() {
+            const input = document.getElementById('passcodeInput').value.trim();
+            const err = document.getElementById('loginError');
+            if (input === ADMIN_PASSCODE) {
+                isAdminMode = true;
+                currentUserCode = input + ' (ADMIN)';
+                addLoginLog(currentUserCode);
+                unlockStudio();
+                showToast('ยินดีต้อนรับเจ้าของร้าน! เปิดโหมดหลังบ้านแล้ว');
+            } else if (ACCESS_PASSCODES.includes(input)) {
+                isAdminMode = false;
+                currentUserCode = input;
+                addLoginLog(input);
+                unlockStudio();
+                showToast('เข้าสู่ระบบสำเร็จ');
+            } else {
+                err.textContent = 'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
+                err.classList.remove('hidden');
+            }
+        }
+
+        function unlockStudio() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('flex');
+            document.getElementById('loginError').classList.add('hidden');
+            updateAdminButtonVisibility();
+            render();
+        }
+
+        function lockStudio() {
+            isAdminMode = false;
+            updateAdminButtonVisibility();
+            document.getElementById('passcodeInput').value = '';
+            const login = document.getElementById('loginScreen');
+            login.classList.remove('hidden');
+            login.classList.add('flex');
+        }
+
+        // ==================== TOOLS ====================
+        function setTool(tool) {
+            currentTool = tool;
+            const buttons = {
+                move: document.getElementById('toolMove'),
+                brush: document.getElementById('toolBrush'),
+                eraser: document.getElementById('toolEraser'),
+                bucket: document.getElementById('toolBucket')
+            };
+
+            Object.entries(buttons).forEach(([key, btn]) => {
+                if (!btn) return;
+                if (key === tool) {
+                    btn.className = 'py-2 rounded-xl bg-amber-500 text-black font-bold text-[11px] flex flex-col items-center gap-1 cursor-pointer';
+                } else {
+                    btn.className = 'py-2 rounded-xl bg-gamer-850 border border-gamer-700 text-zinc-300 font-medium text-[11px] flex flex-col items-center gap-1 cursor-pointer';
+                }
+            });
+
+            canvas.style.cursor = tool === 'move' ? 'move' : (tool === 'bucket' ? 'cell' : 'crosshair');
+            lucide.createIcons();
+        }
+
+        // ==================== UNDO / REDO HISTORY ====================
+        function saveHistory() {
+            const snapshot = {
+                paint: paintCanvas.toDataURL('image/png'),
+                layers: layers.map(l => ({ ...l })),
+                baseColor: document.getElementById('baseShirtColor').value,
+                selected: selectedLayerIndex
+            };
+            historyStack.push(snapshot);
+            if (historyStack.length > MAX_HISTORY) historyStack.shift();
+            redoStack = [];
+            updateUndoRedoButtons();
+        }
+
+        function applySnapshot(snap) {
+            if (!snap) return;
+            document.getElementById('baseShirtColor').value = snap.baseColor;
+            layers = snap.layers.map(l => ({ ...l }));
+            selectedLayerIndex = snap.selected;
+
+            const img = new Image();
+            img.onload = () => {
+                pctx.clearRect(0, 0, canvasSize, canvasSize);
+                pctx.drawImage(img, 0, 0);
+                updateLayersUI();
+                render();
+            };
+            img.src = snap.paint;
+            updateUndoRedoButtons();
+        }
+
+        function undo() {
+            if (historyStack.length <= 1) {
+                showToast('ไม่มีรายการให้ย้อนกลับแล้ว');
+                return;
+            }
+            const current = historyStack.pop();
+            redoStack.push(current);
+            applySnapshot(historyStack[historyStack.length - 1]);
+            showToast('ย้อนกลับ (Undo) แล้ว');
+        }
+
+        function redo() {
+            if (redoStack.length === 0) {
+                showToast('ไม่มีรายการให้ทำซ้ำแล้ว');
+                return;
+            }
+            const next = redoStack.pop();
+            historyStack.push(next);
+            applySnapshot(next);
+            showToast('ทำซ้ำ (Redo) แล้ว');
+        }
+
+        function updateUndoRedoButtons() {
+            const u = document.getElementById('btnUndo');
+            const r = document.getElementById('btnRedo');
+            if (u) u.disabled = historyStack.length <= 1;
+            if (r) r.disabled = redoStack.length === 0;
+        }
+
+        // ==================== FLOOD FILL (BUCKET TOOL) ====================
+        function floodFillAt(startX, startY, fillHex) {
+            const sx = Math.floor(startX);
+            const sy = Math.floor(startY);
+            if (sx < 0 || sy < 0 || sx >= canvasSize || sy >= canvasSize) return;
+
+            // สร้างภาพอ้างอิงจากพื้นเสื้อ + เลเยอร์ทั้งหมด + ลายที่วาด (ไม่รวมเส้น Guide)
+            const refCanvas = document.createElement('canvas');
+            refCanvas.width = canvasSize;
+            refCanvas.height = canvasSize;
+            const rctx = refCanvas.getContext('2d');
+            render(false);
+            rctx.drawImage(canvas, 0, 0);
+
+            const refData = rctx.getImageData(0, 0, canvasSize, canvasSize).data;
+            const fillRgb = hexToRgb(fillHex);
+            const imgData = pctx.getImageData(0, 0, canvasSize, canvasSize);
+            const data = imgData.data;
+
+            const startIdx = (sy * canvasSize + sx) * 4;
+            const tr = refData[startIdx];
+            const tg = refData[startIdx + 1];
+            const tb = refData[startIdx + 2];
+            const ta = refData[startIdx + 3];
+
+            if (tr === fillRgb.r && tg === fillRgb.g && tb === fillRgb.b && ta === 255) {
+                render(true);
+                return;
+            }
+
+            const tol = 32;
+            const match = (idx) => {
+                return Math.abs(refData[idx] - tr) <= tol &&
+                       Math.abs(refData[idx + 1] - tg) <= tol &&
+                       Math.abs(refData[idx + 2] - tb) <= tol &&
+                       Math.abs(refData[idx + 3] - ta) <= tol;
+            };
+
+            const stack = [[sx, sy]];
+            const visited = new Uint8Array(canvasSize * canvasSize);
+            while (stack.length > 0) {
+                const [x, y] = stack.pop();
+                if (x < 0 || y < 0 || x >= canvasSize || y >= canvasSize) continue;
+                const pos = y * canvasSize + x;
+                if (visited[pos]) continue;
+                const idx = pos * 4;
+                if (!match(idx)) continue;
+
+                visited[pos] = 1;
+                data[idx] = fillRgb.r;
+                data[idx + 1] = fillRgb.g;
+                data[idx + 2] = fillRgb.b;
+                data[idx + 3] = 255;
+
+                stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+            }
+            pctx.putImageData(imgData, 0, 0);
+            render(true);
+        }
+
+        // ==================== ADMIN MODAL ====================
+        function openAdminModal() {
+            if (!isAdminMode) return;
+            renderAdminLists();
+            const m = document.getElementById('adminModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeAdminModal() {
+            const m = document.getElementById('adminModal');
+            if (!m) return;
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function renderAdminLists() {
+            const passList = document.getElementById('adminPasscodeList');
+            const logsList = document.getElementById('adminLogsList');
+            const exportList = document.getElementById('adminExportLogsList');
+
+            if (passList) {
+                if (!ACCESS_PASSCODES.length) {
+                    passList.innerHTML = '<p class="text-xs text-zinc-500 text-center py-2">ยังไม่มีรหัสผ่าน</p>';
+                } else {
+                    passList.innerHTML = ACCESS_PASSCODES.map((code, i) => `
+                        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-gamer-850 border border-gamer-700 text-xs">
+                            <span class="font-mono text-amber-300 font-semibold">${code}</span>
+                            <button onclick="removePasscode(${i})" class="text-red-400 hover:text-red-300 text-[11px] font-medium cursor-pointer">ลบ</button>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            if (logsList) {
+                if (!LOGIN_LOGS.length) {
+                    logsList.innerHTML = '<p class="text-xs text-zinc-500 text-center py-2">ยังไม่มีประวัติการเข้าใช้งาน</p>';
+                } else {
+                    logsList.innerHTML = LOGIN_LOGS.map(item => `
+                        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-gamer-850 border border-gamer-700/70 text-[11px]">
+                            <span class="font-mono text-white">${item.code}</span>
+                            <span class="text-zinc-400">${item.time}</span>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            if (exportList) {
+                if (!EXPORT_LOGS.length) {
+                    exportList.innerHTML = '<p class="text-xs text-zinc-500 text-center py-3">ยังไม่มีประวัติการส่งออกหรือดาวน์โหลดไฟล์</p>';
+                } else {
+                    exportList.innerHTML = EXPORT_LOGS.map((item, i) => `
+                        <div ${item.thumb ? `onclick="openExportPreview(${i})"` : ''} class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-gamer-850 border border-gamer-700/80 text-[11px] ${item.thumb ? 'cursor-pointer hover:border-amber-500/60 hover:bg-gamer-800 transition' : ''}">
+                            ${item.thumb
+                                ? `<img src="${item.thumb}" alt="preview" class="w-11 h-11 rounded-lg object-cover border border-amber-500/40 shrink-0 bg-black">`
+                                : `<div class="w-11 h-11 rounded-lg border border-gamer-700 bg-gamer-900 flex items-center justify-center text-[10px] font-mono text-zinc-400 shrink-0">.${item.ext.toLowerCase()}</div>`
+                            }
+                            <div class="flex-1 min-w-0">
+                                <div class="font-mono text-white font-semibold truncate">${item.fileName}</div>
+                                <div class="text-zinc-400 text-[10px] flex items-center gap-2">
+                                    <span class="text-amber-300 font-semibold">${item.ext}</span>
+                                    <span>โดย: ${item.user || 'GUEST'}</span>
+                                </div>
+                                <div class="text-zinc-500 text-[10px]">${item.time}</div>
+                            </div>
+                            ${item.thumb ? `<span class="text-[10px] text-amber-300/90 font-semibold shrink-0 flex items-center gap-1"><i data-lucide="eye" class="w-3.5 h-3.5"></i> ดูรูป</span>` : ''}
+                        </div>
+                    `).join('');
+                    lucide.createIcons();
+                }
+            }
+        }
+
+        function openExportPreview(index) {
+            const item = EXPORT_LOGS[index];
+            if (!item || !item.thumb) return;
+            document.getElementById('exportPreviewTitle').textContent = item.fileName;
+            document.getElementById('exportPreviewMeta').textContent = `${item.ext} • โดย: ${item.user || 'GUEST'} • ${item.time}`;
+            document.getElementById('exportPreviewImg').src = item.thumb;
+            const dl = document.getElementById('exportPreviewDownload');
+            dl.href = item.thumb;
+            dl.download = item.fileName;
+            const m = document.getElementById('exportPreviewModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeExportPreview() {
+            const m = document.getElementById('exportPreviewModal');
+            if (!m) return;
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function clearLoginLogs() {
+            LOGIN_LOGS = [];
+            saveAuthData();
+            renderAdminLists();
+            showToast('ล้างประวัติการเข้าใช้งานแล้ว');
+        }
+
+        function clearExportLogs() {
+            EXPORT_LOGS = [];
+            saveAuthData();
+            renderAdminLists();
+            showToast('ล้างประวัติการส่งออกแล้ว');
+        }
+
+        // ==================== LAYER MANAGEMENT & UPLOADS ====================
+        function handleBaseShirtUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    layers.unshift({
+                        type: 'image',
+                        name: file.name || 'Base Shirt (1024×1024)',
+                        img,
+                        originalSrc: e.target.result,
+                        x: canvasSize / 2,
+                        y: canvasSize / 2,
+                        w: canvasSize,
+                        h: canvasSize,
+                        scale: 100,
+                        rotation: 0,
+                        opacity: 100
+                    });
+                    selectedLayerIndex = 0;
+                    updateLayersUI();
+                    render();
+                    saveHistory();
+                    showToast('นำเข้าไฟล์เสื้อฐานเต็มผืนผ้าใบแล้ว');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const isBaseTexture =
+                        (img.naturalWidth >= 1024 && img.naturalHeight === img.naturalWidth) ||
+                        file.name.toLowerCase().startsWith('jbib');
+
+                    const w = isBaseTexture ? canvasSize : Math.min(340, img.naturalWidth || 300);
+                    const h = isBaseTexture ? canvasSize : Math.round(w * ((img.naturalHeight || 300) / (img.naturalWidth || 300)));
+                    const x = isBaseTexture ? canvasSize / 2 : canvasSize * 0.23;
+                    const y = isBaseTexture ? canvasSize / 2 : canvasSize * 0.58;
+
+                    layers.push({
+                        type: 'image',
+                        name: file.name || 'Image Layer',
+                        img,
+                        originalSrc: e.target.result,
+                        x, y, w, h,
+                        scale: 100,
+                        rotation: 0,
+                        opacity: 100
+                    });
+                    selectedLayerIndex = layers.length - 1;
+                    updateLayersUI();
+                    render();
+                    saveHistory();
+                    showToast(isBaseTexture ? 'วางไฟล์เสื้อฐานเต็มผืนผ้าใบแล้ว' : 'เพิ่มรูปภาพเรียบร้อยแล้ว');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function addTextLayer() {
+            const input = document.getElementById('textInput');
+            const text = input.value.trim();
+            if (!text) return;
+            layers.push({
+                type: 'text',
+                name: text,
+                text,
+                color: document.getElementById('brushColor').value || '#ffffff',
+                x: canvasSize * 0.23,
+                y: canvasSize * 0.58,
+                scale: 100,
+                rotation: 0,
+                opacity: 100
+            });
+            input.value = '';
+            selectedLayerIndex = layers.length - 1;
+            updateLayersUI();
+            render();
+            saveHistory();
+            showToast('เพิ่มข้อความเรียบร้อยแล้ว');
+        }
+
+        function updateLayersUI() {
+            const list = document.getElementById('layersList');
+            const count = document.getElementById('layerCount');
+            const controls = document.getElementById('layerControls');
+            if (count) count.textContent = layers.length;
+
+            if (!layers.length) {
+                if (list) list.innerHTML = '<p class="text-xs text-zinc-500 text-center py-6">ยังไม่มีเลเยอร์ เพิ่มรูปหรือข้อความด้านซ้ายครับ</p>';
+                if (controls) controls.classList.add('hidden');
+                return;
+            }
+
+            if (list) {
+                list.innerHTML = layers.map((l, i) => `
+                    <div onclick="selectLayer(${i})" class="flex items-center justify-between px-3 py-2 rounded-xl border text-xs cursor-pointer transition ${
+                        i === selectedLayerIndex
+                            ? 'bg-amber-500/20 border-amber-500 text-amber-200 font-semibold'
+                            : 'bg-gamer-850 border-gamer-700 text-zinc-300 hover:bg-gamer-800'
+                    }">
+                        <span class="truncate pr-2">${l.name || (l.type === 'image' ? 'Image' : l.text)}</span>
+                        <span class="text-[10px] font-mono uppercase opacity-70 shrink-0">${l.type}</span>
+                    </div>
+                `).reverse().join('');
+            }
+
+            if (selectedLayerIndex >= 0 && layers[selectedLayerIndex] && controls) {
+                const l = layers[selectedLayerIndex];
+                controls.classList.remove('hidden');
+                document.getElementById('layerScale').value = l.scale ?? 100;
+                document.getElementById('layerScaleVal').textContent = (l.scale ?? 100) + '%';
+                document.getElementById('layerRot').value = l.rotation ?? 0;
+                document.getElementById('layerRotVal').textContent = (l.rotation ?? 0) + '°';
+                document.getElementById('layerOpacity').value = l.opacity ?? 100;
+                document.getElementById('layerOpacityVal').textContent = (l.opacity ?? 100) + '%';
+                const btnBg = document.getElementById('btnRemoveBg');
+                if (btnBg) btnBg.style.display = l.type === 'image' ? 'flex' : 'none';
+            } else if (controls) {
+                controls.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function selectLayer(index) {
+            selectedLayerIndex = index;
+            updateLayersUI();
+            render();
+        }
+
+        function updateSelectedLayerProp(prop, val) {
+            if (selectedLayerIndex < 0 || !layers[selectedLayerIndex]) return;
+            const num = parseFloat(val);
+            layers[selectedLayerIndex][prop] = num;
+            if (prop === 'scale') document.getElementById('layerScaleVal').textContent = num + '%';
+            if (prop === 'rotation') document.getElementById('layerRotVal').textContent = num + '°';
+            if (prop === 'opacity') document.getElementById('layerOpacityVal').textContent = num + '%';
+            render();
+        }
+
+        function deleteSelectedLayer() {
+            if (selectedLayerIndex < 0) return;
+            layers.splice(selectedLayerIndex, 1);
+            selectedLayerIndex = layers.length - 1;
+            updateLayersUI();
+            render();
+            saveHistory();
+            showToast('ลบเลเยอร์แล้ว');
+        }
+
+        function centerSelected(axis) {
+            if (selectedLayerIndex < 0 || !layers[selectedLayerIndex]) return;
+            if (axis === 'x') layers[selectedLayerIndex].x = canvasSize / 2;
+            if (axis === 'y') layers[selectedLayerIndex].y = canvasSize / 2;
+            render();
+            saveHistory();
+        }
+
+        function mirrorSelectedToOppositeSleeve() {
+            if (selectedLayerIndex < 0 || !layers[selectedLayerIndex]) return;
+            const l = layers[selectedLayerIndex];
+            const copy = { ...l, name: (l.name || 'Layer') + ' (Mirror)', x: canvasSize - l.x };
+            layers.push(copy);
+            selectedLayerIndex = layers.length - 1;
+            updateLayersUI();
+            render();
+            saveHistory();
+            showToast('คัดลอกไปฝั่งตรงข้ามแล้ว');
+        }
+
+        function clearAllCanvas() {
+            layers = [];
+            selectedLayerIndex = -1;
+            pctx.clearRect(0, 0, canvasSize, canvasSize);
+            updateLayersUI();
+            render();
+            saveHistory();
+            showToast('ล้างผืนผ้าใบทั้งหมดแล้ว');
+        }
+
+        // ==================== CANVAS POINTER EVENTS ====================
+        function getCanvasCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+            const x = ((clientX - rect.left) / rect.width) * canvasSize;
+            const y = ((clientY - rect.top) / rect.height) * canvasSize;
+            return { x, y };
+        }
+
+        function startPointer(e) {
+            const { x, y } = getCanvasCoords(e);
+
+            if (currentTool === 'bucket') {
+                const color = document.getElementById('brushColor').value;
+                floodFillAt(x, y, color);
+                saveHistory();
+                return;
+            }
+
+            if (currentTool === 'brush' || currentTool === 'eraser') {
+                isDrawing = true;
+                lastDrawX = x;
+                lastDrawY = y;
+                drawBrushDot(x, y);
+                return;
+            }
+
+            // โหมดย้าย (move): หาเลเยอร์ที่คลิกจากบนลงล่าง
+            for (let i = layers.length - 1; i >= 0; i--) {
+                const l = layers[i];
+                const s = (l.scale || 100) / 100;
+                const halfW = (l.type === 'image' ? l.w : 120) * s / 2;
+                const halfH = (l.type === 'image' ? l.h : 40) * s / 2;
+                if (Math.abs(x - l.x) <= halfW && Math.abs(y - l.y) <= halfH) {
+                    selectedLayerIndex = i;
+                    isDraggingLayer = true;
+                    dragOffsetX = x - l.x;
+                    dragOffsetY = y - l.y;
+                    if (typeof updateLayersUI === 'function') updateLayersUI();
+                    render();
+                    return;
+                }
+            }
+
+            selectedLayerIndex = -1;
+            if (typeof updateLayersUI === 'function') updateLayersUI();
+            render();
+        }
+
+        function movePointer(e) {
+            if (!isDrawing && !isDraggingLayer) return;
+            const { x, y } = getCanvasCoords(e);
+
+            if (isDrawing && (currentTool === 'brush' || currentTool === 'eraser')) {
+                drawBrushLine(lastDrawX, lastDrawY, x, y);
+                lastDrawX = x;
+                lastDrawY = y;
+            } else if (isDraggingLayer && selectedLayerIndex >= 0 && layers[selectedLayerIndex]) {
+                layers[selectedLayerIndex].x = x - dragOffsetX;
+                layers[selectedLayerIndex].y = y - dragOffsetY;
+                render();
+            }
+        }
+
+        function endPointer() {
+            if (isDrawing || isDraggingLayer) {
+                saveHistory();
+            }
+            isDraggingLayer = false;
+            isDrawing = false;
+        }
+
+        function drawBrushDot(x, y) {
+            const size = parseInt(document.getElementById('brushSize').value, 10) || 12;
+            const color = document.getElementById('brushColor').value;
+            const sym = document.getElementById('sleeveSymmetry').checked;
+
+            const paintAt = (px, py) => {
+                pctx.save();
+                pctx.globalCompositeOperation = currentTool === 'eraser' ? 'destination-out' : 'source-over';
+                pctx.fillStyle = color;
+                pctx.beginPath();
+                pctx.arc(px, py, size / 2, 0, Math.PI * 2);
+                pctx.fill();
+                pctx.restore();
+            };
+
+            paintAt(x, y);
+            if (sym && y < canvasSize * 0.32) {
+                paintAt(canvasSize - x, y);
+            }
+            render();
+        }
+
+        function drawBrushLine(x1, y1, x2, y2) {
+            const size = parseInt(document.getElementById('brushSize').value, 10) || 12;
+            const color = document.getElementById('brushColor').value;
+            const sym = document.getElementById('sleeveSymmetry').checked;
+
+            const strokeLine = (ax, ay, bx, by) => {
+                pctx.save();
+                pctx.globalCompositeOperation = currentTool === 'eraser' ? 'destination-out' : 'source-over';
+                pctx.strokeStyle = color;
+                pctx.lineWidth = size;
+                pctx.lineCap = 'round';
+                pctx.lineJoin = 'round';
+                pctx.beginPath();
+                pctx.moveTo(ax, ay);
+                pctx.lineTo(bx, by);
+                pctx.stroke();
+                pctx.restore();
+            };
+
+            strokeLine(x1, y1, x2, y2);
+            if (sym && (y1 < canvasSize * 0.32 || y2 < canvasSize * 0.32)) {
+                strokeLine(canvasSize - x1, y1, canvasSize - x2, y2);
+            }
+            render();
+        }
+
+        // คีย์ลัด Ctrl+Z / Ctrl+Y
+        window.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                e.preventDefault();
+                if (e.shiftKey) redo();
+                else undo();
+            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+                e.preventDefault();
+                redo();
+            }
+        });
+
+        // ==================== RENDER ====================
+        function getToneFilterString() {
+            const hue = document.getElementById('toneHue')?.value || 0;
+            const sat = document.getElementById('toneSat')?.value || 100;
+            const bright = document.getElementById('toneBright')?.value || 100;
+            return `hue-rotate(${hue}deg) saturate(${sat}%) brightness(${bright}%)`;
+        }
+
+        function updateColorTone() {
+            document.getElementById('toneHueVal').textContent = document.getElementById('toneHue').value + '°';
+            document.getElementById('toneSatVal').textContent = document.getElementById('toneSat').value + '%';
+            document.getElementById('toneBrightVal').textContent = document.getElementById('toneBright').value + '%';
+            render();
+        }
+
+        function resetColorTone() {
+            document.getElementById('toneHue').value = 0;
+            document.getElementById('toneSat').value = 100;
+            document.getElementById('toneBright').value = 100;
+            updateColorTone();
+            showToast('รีเซ็ตโทนสีแล้ว');
+        }
+
+        function render(includeGuide = true) {
+            ctx.clearRect(0, 0, canvasSize, canvasSize);
+
+            ctx.save();
+            ctx.filter = getToneFilterString();
+
+            // สีพื้นเสื้อ
+            ctx.fillStyle = document.getElementById('baseShirtColor').value;
+            ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+            // วาดเลเยอร์รูปภาพและข้อความ
+            layers.forEach((l, i) => {
+                ctx.save();
+                ctx.globalAlpha = (l.opacity ?? 100) / 100;
+                ctx.translate(l.x, l.y);
+                ctx.rotate(((l.rotation || 0) * Math.PI) / 180);
+                const s = (l.scale || 100) / 100;
+                ctx.scale(s, s);
+
+                if (l.type === 'image' && l.img) {
+                    ctx.drawImage(l.img, -l.w / 2, -l.h / 2, l.w, l.h);
+                } else if (l.type === 'text') {
+                    ctx.font = 'bold 48px Inter, sans-serif';
+                    ctx.fillStyle = l.color || '#ffffff';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(l.text, 0, 0);
+                }
+
+                // กรอบไฮไลต์เลเยอร์ที่เลือก
+                if (includeGuide && i === selectedLayerIndex) {
+                    ctx.save();
+                    ctx.filter = 'none';
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([6, 4]);
+                    if (l.type === 'image') {
+                        ctx.strokeRect(-l.w / 2, -l.h / 2, l.w, l.h);
+                    } else {
+                        const tw = ctx.measureText(l.text).width + 24;
+                        ctx.strokeRect(-tw / 2, -32, tw, 64);
+                    }
+                    ctx.restore();
+                }
+                ctx.restore();
+            });
+
+            // วาดชั้นแปรง / ยางลบ / ถังสี
+            ctx.drawImage(paintCanvas, 0, 0);
+            ctx.restore();
+
+            if (includeGuide && document.getElementById('showGuide').checked) {
+                drawGuideOverlay();
+            }
+        }
+
+        function drawGuideOverlay() {
+            const type = document.getElementById('templateType').value;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.75)';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([10, 6]);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.textAlign = 'center';
+
+            if (type === 'tshirt') {
+                // Collar
+                ctx.strokeRect(canvasSize * 0.37, canvasSize * 0.02, canvasSize * 0.20, canvasSize * 0.08);
+                ctx.font = 'bold 20px Inter';
+                ctx.fillText('คอเสื้อ (COLLAR)', canvasSize * 0.47, canvasSize * 0.065);
+
+                // Left & Right Sleeves (aligned to SPACE X reference)
+                ctx.strokeRect(canvasSize * 0.30, canvasSize * 0.11, canvasSize * 0.18, canvasSize * 0.16);
+                ctx.fillText('แขนซ้าย', canvasSize * 0.39, canvasSize * 0.195);
+                ctx.strokeRect(canvasSize * 0.49, canvasSize * 0.11, canvasSize * 0.18, canvasSize * 0.16);
+                ctx.fillText('แขนขวา', canvasSize * 0.58, canvasSize * 0.195);
+
+                // Front
+                ctx.strokeRect(canvasSize * 0.03, canvasSize * 0.29, canvasSize * 0.40, canvasSize * 0.65);
+                ctx.font = 'bold 24px Inter';
+                ctx.fillText('ด้านหน้า (FRONT)', canvasSize * 0.23, canvasSize * 0.60);
+
+                // Back
+                ctx.strokeRect(canvasSize * 0.47, canvasSize * 0.29, canvasSize * 0.40, canvasSize * 0.65);
+                ctx.fillText('ด้านหลัง (BACK)', canvasSize * 0.67, canvasSize * 0.60);
+
+                // Centerlines
+                ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(canvasSize * 0.23, canvasSize * 0.26); ctx.lineTo(canvasSize * 0.23, canvasSize * 0.96);
+                ctx.moveTo(canvasSize * 0.67, canvasSize * 0.26); ctx.lineTo(canvasSize * 0.67, canvasSize * 0.96);
+                ctx.stroke();
+            } else {
+                // Hoodie UV
+                ctx.strokeRect(canvasSize * 0.30, canvasSize * 0.03, canvasSize * 0.40, canvasSize * 0.20);
+                ctx.font = 'bold 22px Inter';
+                ctx.fillText('ฮู้ด (HOOD)', canvasSize * 0.50, canvasSize * 0.14);
+                ctx.strokeRect(canvasSize * 0.04, canvasSize * 0.28, canvasSize * 0.42, canvasSize * 0.66);
+                ctx.fillText('ด้านหน้า (FRONT)', canvasSize * 0.25, canvasSize * 0.60);
+                ctx.strokeRect(canvasSize * 0.54, canvasSize * 0.28, canvasSize * 0.42, canvasSize * 0.66);
+                ctx.fillText('ด้านหลัง (BACK)', canvasSize * 0.75, canvasSize * 0.60);
+            }
+            ctx.restore();
+        }
+
+        // ==================== EXPORT MODAL ====================
+        function openExportModal() {
+            const m = document.getElementById('exportModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            lucide.createIcons();
+        }
+        function closeExportModal() {
+            const m = document.getElementById('exportModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function exportCanvasPNG(ext) {
+            render(false);
+            const name = document.getElementById('exportFileName').value.trim() || 'hightn_shirt';
+            const fullFileName = `${name}.${ext}`;
+
+            // สร้างภาพย่อสำหรับเก็บไว้กดดูในระบบหลังบ้าน
+            const thumbCanvas = document.createElement('canvas');
+            thumbCanvas.width = 512;
+            thumbCanvas.height = 512;
+            thumbCanvas.getContext('2d').drawImage(canvas, 0, 0, 512, 512);
+            const thumbData = thumbCanvas.toDataURL('image/jpeg', 0.8);
+            addExportLog(fullFileName, ext, thumbData);
+
+            const link = document.createElement('a');
+            link.download = fullFileName;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            render(true);
+            showToast(`ดาวน์โหลด ${fullFileName} แล้ว`);
+        }
+        function downloadFxManifest() {
+            const content = `fx_version 'cerulean'\ngame 'gta5'\n\ndescription 'Hight-N Studio Custom Shirt'\nversion '1.0.0'\n`;
+            const blob = new Blob([content], { type: 'text/plain' });
+            addExportLog('fxmanifest.lua', 'lua', '');
+            const link = document.createElement('a');
+            link.download = 'fxmanifest.lua';
+            link.href = URL.createObjectURL(blob);
+            link.click();
+            showToast('ดาวน์โหลด fxmanifest.lua แล้ว');
+        }
+
+        // ==================== PRESET DESIGNS (คลังลายสำเร็จรูป) ====================
+        const PRESET_DESIGNS = [
+            {
+                id: 'crown',
+                name: 'มงกุฎ (Crown)',
+                svg: (c) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140"><path d="M20 110 L35 35 L72 72 L100 18 L128 72 L165 35 L180 110 Z" fill="${c}"/><rect x="20" y="118" width="160" height="12" rx="6" fill="${c}"/></svg>`
+            },
+            {
+                id: 'lightning',
+                name: 'สายฟ้า (Bolt)',
+                svg: (c) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 220"><path d="M98 10 L20 124 L76 124 L62 210 L140 94 L84 94 Z" fill="${c}"/></svg>`
+            },
+            {
+                id: 'y2k_star',
+                name: 'ดาว Y2K',
+                svg: (c) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><path d="M100 8 L118 82 L192 100 L118 118 L100 192 L82 118 L8 100 L82 82 Z" fill="${c}"/></svg>`
+            },
+            {
+                id: 'flame',
+                name: 'เปลวไฟ (Flame)',
+                svg: (c) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 220"><path d="M90 12 C120 60 155 85 155 135 C155 178 126 208 90 208 C54 208 25 178 25 135 C25 102 45 78 55 60 C55 82 68 92 72 95 C65 65 80 35 90 12 Z" fill="${c}"/></svg>`
+            },
+            {
+                id: 'wings',
+                name: 'ปีกเท่ๆ (Wings)',
+                svg: (c) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 140"><path d="M130 95 L15 25 L55 58 L28 58 L68 82 L44 86 L92 108 L130 118 L168 108 L216 86 L192 82 L232 58 L205 58 L245 25 Z" fill="${c}"/></svg>`
+            },
+            {
+                id: 'tribal',
+                name: 'ลาย Tribal',
+                svg: (c) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220"><path d="M110 15 C85 55 45 75 25 110 C55 95 82 102 95 128 C78 145 55 162 42 195 C72 178 96 172 110 205 C124 172 148 178 178 195 C165 162 142 145 125 128 C138 102 165 95 195 110 C175 75 135 55 110 15 Z" fill="${c}"/></svg>`
+            },
+            {
+                id: 'stripe',
+                name: 'แถบคู่สตรีท',
+                svg: (c) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80"><rect x="10" y="14" width="220" height="18" rx="4" fill="${c}"/><rect x="10" y="46" width="220" height="18" rx="4" fill="${c}"/></svg>`
+            },
+            {
+                id: 'cross',
+                name: 'กากบาท (Cross)',
+                svg: (c) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 220"><path d="M72 14 H108 V72 H166 V108 H108 V206 H72 V108 H14 V72 H72 Z" fill="${c}"/></svg>`
+            }
+        ];
+
+        function openPresetModal() {
+            const m = document.getElementById('presetModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            renderPresetGrid();
+            lucide.createIcons();
+        }
+
+        function closePresetModal() {
+            const m = document.getElementById('presetModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function renderPresetGrid() {
+            const grid = document.getElementById('presetGrid');
+            if (!grid) return;
+            const color = document.getElementById('presetColor')?.value || '#ffffff';
+            grid.innerHTML = PRESET_DESIGNS.map(item => `
+                <button type="button" onclick="addPresetLayer('${item.id}')" class="group bg-gamer-850 hover:bg-gamer-800 border border-gamer-700 hover:border-amber-500/60 rounded-xl p-3 flex flex-col items-center gap-2 cursor-pointer transition">
+                    <div class="w-full h-20 flex items-center justify-center p-1">
+                        <div class="w-16 h-16 flex items-center justify-center group-hover:scale-110 transition">${item.svg(color)}</div>
+                    </div>
+                    <span class="text-[11px] font-medium text-zinc-200 group-hover:text-amber-300 truncate w-full text-center">${item.name}</span>
+                </button>
+            `).join('');
+        }
+
+        function addPresetLayer(id) {
+            const preset = PRESET_DESIGNS.find(p => p.id === id);
+            if (!preset) return;
+            const color = document.getElementById('presetColor')?.value || '#ffffff';
+            const target = document.getElementById('presetTarget')?.value || 'front';
+
+            let x = canvasSize * 0.23;
+            let y = canvasSize * 0.58;
+            let size = 210;
+            if (target === 'back') { x = canvasSize * 0.67; y = canvasSize * 0.58; size = 240; }
+            else if (target === 'sleeveL') { x = canvasSize * 0.39; y = canvasSize * 0.19; size = 110; }
+            else if (target === 'sleeveR') { x = canvasSize * 0.58; y = canvasSize * 0.19; size = 110; }
+
+            const svgStr = preset.svg(color);
+            const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+            const img = new Image();
+            img.onload = () => {
+                layers.push({
+                    type: 'image',
+                    name: 'ลาย: ' + preset.name,
+                    img,
+                    originalSrc: dataUrl,
+                    x, y,
+                    w: size,
+                    h: size,
+                    scale: 100,
+                    rotation: 0,
+                    opacity: 100
+                });
+                selectedLayerIndex = layers.length - 1;
+                updateLayersUI();
+                render();
+                saveHistory();
+                closePresetModal();
+                showToast(`เพิ่ม "${preset.name}" เรียบร้อยแล้ว`);
+            };
+            img.src = dataUrl;
+        }
+
+        // ==================== REMOVE BACKGROUND (CHROMA KEY) ====================
+        let bgRemoveTargetLayer = null;
+        let bgRemoveOriginalSrc = null;
+        let bgRemoveSourceCanvas = null;
+
+        function openBgRemoveModal() {
+            if (selectedLayerIndex < 0) {
+                showToast('กรุณาคลิกเลือกเลเยอร์รูปภาพก่อนครับ');
+                return;
+            }
+            const layer = layers[selectedLayerIndex];
+            if (!layer || layer.type !== 'image' || !layer.img) {
+                showToast('ฟีเจอร์นี้ใช้ได้กับเลเยอร์รูปภาพเท่านั้นครับ');
+                return;
+            }
+
+            bgRemoveTargetLayer = layer;
+            if (!layer.originalSrc) layer.originalSrc = layer.img.src;
+            bgRemoveOriginalSrc = layer.originalSrc;
+
+            const modal = document.getElementById('bgRemoveModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const img = new Image();
+            img.onload = () => {
+                bgRemoveSourceCanvas = document.createElement('canvas');
+                bgRemoveSourceCanvas.width = img.naturalWidth || img.width;
+                bgRemoveSourceCanvas.height = img.naturalHeight || img.height;
+                const sctx = bgRemoveSourceCanvas.getContext('2d');
+                sctx.drawImage(img, 0, 0);
+
+                try {
+                    const p = sctx.getImageData(0, 0, 1, 1).data;
+                    const hex = '#' + [p[0], p[1], p[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+                    document.getElementById('bgRemoveColor').value = hex;
+                } catch (e) {}
+
+                updateBgRemovePreview();
+                lucide.createIcons();
+            };
+            img.src = bgRemoveOriginalSrc;
+
+            const pCanvas = document.getElementById('bgRemovePreviewCanvas');
+            pCanvas.onclick = (ev) => {
+                if (!bgRemoveSourceCanvas) return;
+                const rect = pCanvas.getBoundingClientRect();
+                const x = Math.floor((ev.clientX - rect.left) * (bgRemoveSourceCanvas.width / rect.width));
+                const y = Math.floor((ev.clientY - rect.top) * (bgRemoveSourceCanvas.height / rect.height));
+                const p = bgRemoveSourceCanvas.getContext('2d').getImageData(
+                    Math.max(0, Math.min(bgRemoveSourceCanvas.width - 1, x)),
+                    Math.max(0, Math.min(bgRemoveSourceCanvas.height - 1, y)),
+                    1, 1
+                ).data;
+                const hex = '#' + [p[0], p[1], p[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+                document.getElementById('bgRemoveColor').value = hex;
+                updateBgRemovePreview();
+            };
+        }
+
+        function closeBgRemoveModal() {
+            const modal = document.getElementById('bgRemoveModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setBgRemovePreset(hex) {
+            document.getElementById('bgRemoveColor').value = hex;
+            updateBgRemovePreview();
+        }
+
+        function hexToRgb(hex) {
+            const res = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return res ? { r: parseInt(res[1], 16), g: parseInt(res[2], 16), b: parseInt(res[3], 16) } : { r: 255, g: 255, b: 255 };
+        }
+
+        function updateBgRemovePreview() {
+            if (!bgRemoveSourceCanvas) return;
+            const pCanvas = document.getElementById('bgRemovePreviewCanvas');
+            const maxDim = 420;
+            const scale = Math.min(1, maxDim / Math.max(bgRemoveSourceCanvas.width, bgRemoveSourceCanvas.height));
+            pCanvas.width = Math.max(1, Math.round(bgRemoveSourceCanvas.width * scale));
+            pCanvas.height = Math.max(1, Math.round(bgRemoveSourceCanvas.height * scale));
+            const pctx2 = pCanvas.getContext('2d');
+            pctx2.clearRect(0, 0, pCanvas.width, pCanvas.height);
+            pctx2.drawImage(bgRemoveSourceCanvas, 0, 0, pCanvas.width, pCanvas.height);
+            processChromaKey(pctx2, pCanvas.width, pCanvas.height);
+        }
+
+        function processChromaKey(targetCtx, w, h) {
+            const target = hexToRgb(document.getElementById('bgRemoveColor').value);
+            const tol = parseInt(document.getElementById('bgRemoveTolerance').value, 10) || 35;
+            const soft = document.getElementById('bgRemoveSoftEdge').checked;
+            const imgData = targetCtx.getImageData(0, 0, w, h);
+            const data = imgData.data;
+
+            for (let i = 0; i < data.length; i += 4) {
+                const dr = data[i] - target.r;
+                const dg = data[i + 1] - target.g;
+                const db = data[i + 2] - target.b;
+                const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+                if (dist <= tol) {
+                    data[i + 3] = 0;
+                } else if (soft && dist <= tol + 25) {
+                    const alpha = (dist - tol) / 25;
+                    data[i + 3] = Math.round(data[i + 3] * alpha);
+                }
+            }
+            targetCtx.putImageData(imgData, 0, 0);
+        }
+
+        function applyBgRemoval() {
+            if (!bgRemoveSourceCanvas || !bgRemoveTargetLayer) return;
+            const out = document.createElement('canvas');
+            out.width = bgRemoveSourceCanvas.width;
+            out.height = bgRemoveSourceCanvas.height;
+            const octx = out.getContext('2d');
+            octx.drawImage(bgRemoveSourceCanvas, 0, 0);
+            processChromaKey(octx, out.width, out.height);
+
+            const newImg = new Image();
+            newImg.onload = () => {
+                bgRemoveTargetLayer.img = newImg;
+                render();
+                showToast('ลบพื้นหลังรูปภาพเรียบร้อยแล้ว!');
+                closeBgRemoveModal();
+            };
+            newImg.src = out.toDataURL('image/png');
+        }
+
+        function resetBgRemoveLayer() {
+            if (!bgRemoveTargetLayer || !bgRemoveOriginalSrc) return;
+            const origImg = new Image();
+            origImg.onload = () => {
+                bgRemoveTargetLayer.img = origImg;
+                render();
+                showToast('คืนค่ารูปภาพต้นฉบับแล้ว');
+                closeBgRemoveModal();
+            };
+            origImg.src = bgRemoveOriginalSrc;
+        }
+
+        // ==================== INIT ====================
+        function init() {
+            canvas.width = canvasSize;
+            canvas.height = canvasSize;
+            paintCanvas.width = canvasSize;
+            paintCanvas.height = canvasSize;
+
+            canvas.addEventListener('mousedown', startPointer);
+            canvas.addEventListener('mousemove', movePointer);
+            window.addEventListener('mouseup', endPointer);
+            canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startPointer(e); }, { passive: false });
+            canvas.addEventListener('touchmove', (e) => { e.preventDefault(); movePointer(e); }, { passive: false });
+            window.addEventListener('touchend', endPointer);
+
+            // Scroll Wheel เพื่อซูมเข้า-ออกตามตำแหน่งเมาส์บนผืนผ้าใบ
+            const viewport = document.getElementById('canvasViewport');
+            if (viewport) {
+                viewport.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    const step = canvasZoom >= 3 ? 0.35 : (canvasZoom >= 1.5 ? 0.2 : 0.12);
+                    adjustZoom(e.deltaY < 0 ? step : -step, e.clientX, e.clientY);
+                }, { passive: false });
+            }
+
+            lucide.createIcons();
+            render();
+            saveHistory();
+        }
+        window.onload = init;
+    </script>
+</body>
+</html>
