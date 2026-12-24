@@ -86,8 +86,7 @@
                     </svg>
                 </div>
             </div>
-            <h1 class="text-2xl font-extrabold text-white tracking-tight">Hight-N <span class="text-amber-400">Studio</span></h1>
-            <p class="text-xs text-gray-400 mt-1 mb-6">FiveM Shirt Studio Pro • ออกแบบเสื้อ 1024×1024 px</p>
+            <h1 class="text-2xl font-extrabold text-white tracking-tight mb-6">Hight-N <span class="text-amber-400">Studio</span></h1>
 
             <div class="space-y-3 text-left">
                 <label class="text-xs font-semibold text-gray-300 block">รหัสผ่านเข้าใช้งาน (งานจะถูกบันทึกแยกตามรหัสนี้)</label>
@@ -401,8 +400,129 @@
         </div>
     </div>
 
+    <!-- ==================== EXPORT MODAL ==================== -->
+    <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md bg-gamer-900 border border-amber-500/40 rounded-3xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base font-bold text-amber-400 flex items-center gap-2"><i data-lucide="download" class="w-5 h-5"></i> ตัวอย่างก่อนส่งออก (.PNG)</h2>
+                <button onclick="closeExportPreview()" class="p-1.5 rounded-lg bg-gamer-850 text-gray-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="checkerboard rounded-2xl border border-gamer-700 p-2 flex items-center justify-center">
+                <img id="exportPreviewImg" src="" alt="Export Preview" class="max-h-72 rounded-xl object-contain">
+            </div>
+            <div class="flex gap-2">
+                <button onclick="closeExportPreview()" class="flex-1 py-2.5 rounded-xl bg-gamer-850 hover:bg-gamer-800 border border-gamer-700 text-gray-300 text-xs font-semibold cursor-pointer">ยกเลิก</button>
+                <button onclick="downloadPNG()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold cursor-pointer">ดาวน์โหลด .PNG</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== TOAST NOTIFICATION ==================== -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-gamer-900 border border-amber-500/60 text-amber-300 text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300"></div>
+
+    <!-- ==================== DISCORD FLOATING BUTTON (BOTTOM-RIGHT) ==================== -->
+    <a id="discordBtn" href="https://discord.com/invite/45WEZUVw" target="_blank" rel="noopener noreferrer" title="เข้าร่วม Discord"
+       class="fixed bottom-5 right-5 z-[60] flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-[#5865F2] hover:bg-[#4752C4] text-white font-bold text-xs shadow-[0_0_20px_rgba(88,101,242,0.5)] transition hover:scale-105 cursor-pointer">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current shrink-0" aria-hidden="true">
+            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+        </svg>
+        <span>Discord</span>
+    </a>
+
+    <!-- ==================== FIREBASE CLOUD SYNC ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'hightn-shirt-studio';
+        let db = null;
+        let cloudUser = null;
+        let cloudOBJModels = [];
+
+        async function initCloudSync() {
+            if (typeof __firebase_config === 'undefined') return;
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    cloudUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    cloudUser = cred.user;
+                }
+
+                // ซิงก์คลังโมเดล .OBJ แบบเรียลไทม์ให้ทุกคนเห็นตรงกัน
+                const objCol = collection(db, 'artifacts', appId, 'public', 'data', 'obj_models');
+                onSnapshot(objCol, (snap) => {
+                    cloudOBJModels = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window._cloudOBJModels = cloudOBJModels;
+                    if (typeof window.refreshModelSelectorUI === 'function') window.refreshModelSelectorUI();
+                    if (typeof window.renderAdminLists === 'function') window.renderAdminLists();
+                }, (err) => console.warn('OBJ sync error:', err));
+
+                // ซิงก์รหัสผ่านผู้ใช้แบบเรียลไทม์
+                const passDoc = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'passwords');
+                onSnapshot(passDoc, (snap) => {
+                    if (snap.exists() && Array.isArray(snap.data().list)) {
+                        window.allowedPasswords = snap.data().list;
+                        if (typeof window.renderAdminLists === 'function') window.renderAdminLists();
+                    }
+                }, (err) => console.warn('Pass sync error:', err));
+
+                // ซิงก์ประวัติการส่งออกแบบเรียลไทม์
+                const expCol = collection(db, 'artifacts', appId, 'public', 'data', 'export_logs');
+                onSnapshot(expCol, (snap) => {
+                    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                        .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+                    window.exportLogs = list;
+                    if (typeof window.renderAdminLists === 'function') window.renderAdminLists();
+                }, (err) => console.warn('Export log sync error:', err));
+
+            } catch (e) {
+                console.warn('Cloud sync unavailable, using local storage:', e);
+            }
+        }
+
+        window.cloudSaveOBJ = async (id, name, objText) => {
+            if (!db || !cloudUser) return false;
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'obj_models', id), { name, objText, updatedAt: Date.now() });
+            return true;
+        };
+
+        window.cloudDeleteOBJ = async (id) => {
+            if (!db || !cloudUser) return false;
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'obj_models', id));
+            return true;
+        };
+
+        window.cloudSavePasswords = async (list) => {
+            if (!db || !cloudUser) return false;
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'passwords'), { list, updatedAt: Date.now() });
+            return true;
+        };
+
+        window.cloudAddExportLog = async (entry) => {
+            if (!db || !cloudUser) return false;
+            const id = 'exp_' + Date.now();
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'export_logs', id), { ...entry, ts: Date.now() });
+            return true;
+        };
+
+        window.cloudClearExportLogs = async () => {
+            if (!db || !cloudUser || !Array.isArray(window.exportLogs)) return false;
+            for (const item of window.exportLogs) {
+                if (item.id) await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'export_logs', item.id));
+            }
+            return true;
+        };
+
+        initCloudSync();
+    </script>
 
     <!-- ==================== MAIN SCRIPT ==================== -->
     <script>
@@ -465,6 +585,9 @@
         }
 
         async function loadAllOBJModelsFromDB() {
+            if (Array.isArray(window._cloudOBJModels) && window._cloudOBJModels.length > 0) {
+                return window._cloudOBJModels;
+            }
             try {
                 const db = await openOBJDB();
                 return await new Promise((resolve, reject) => {
@@ -479,25 +602,37 @@
         }
 
         async function saveOBJModelToDB(name, objText) {
-            const db = await openOBJDB();
             const id = 'obj_' + Date.now();
-            await new Promise((resolve, reject) => {
-                const tx = db.transaction(OBJ_STORE, 'readwrite');
-                tx.objectStore(OBJ_STORE).put({ id, name, objText });
-                tx.oncomplete = () => resolve();
-                tx.onerror = () => reject(tx.error);
-            });
+            // บันทึกขึ้น Cloud เพื่อให้ทุกคนเห็นตรงกัน
+            if (typeof window.cloudSaveOBJ === 'function') {
+                await window.cloudSaveOBJ(id, name, objText);
+            }
+            // บันทึกสำรองลง IndexedDB ในเครื่องด้วย
+            try {
+                const db = await openOBJDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(OBJ_STORE, 'readwrite');
+                    tx.objectStore(OBJ_STORE).put({ id, name, objText });
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (_) {}
             return id;
         }
 
         async function deleteOBJModelFromDB(id) {
-            const db = await openOBJDB();
-            await new Promise((resolve, reject) => {
-                const tx = db.transaction(OBJ_STORE, 'readwrite');
-                tx.objectStore(OBJ_STORE).delete(id);
-                tx.oncomplete = () => resolve();
-                tx.onerror = () => reject(tx.error);
-            });
+            if (typeof window.cloudDeleteOBJ === 'function') {
+                await window.cloudDeleteOBJ(id);
+            }
+            try {
+                const db = await openOBJDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(OBJ_STORE, 'readwrite');
+                    tx.objectStore(OBJ_STORE).delete(id);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (_) {}
         }
 
         // ---------- SOUND EFFECTS & WELCOME VOICE ----------
@@ -676,6 +811,8 @@
             }
             err.classList.add('hidden');
             document.getElementById('loginScreen').classList.add('hidden');
+            const dcBtn = document.getElementById('discordBtn');
+            if (dcBtn) dcBtn.classList.add('hidden');
             document.getElementById('adminBtn').classList.toggle('hidden', !isAdmin);
             document.getElementById('activeUserBadge').textContent = `• [${currentUserPass}]`;
             loadUserWorkspace();
@@ -690,6 +827,8 @@
             isAdmin = false;
             document.getElementById('loginPassword').value = '';
             document.getElementById('loginScreen').classList.remove('hidden');
+            const dcBtn = document.getElementById('discordBtn');
+            if (dcBtn) dcBtn.classList.remove('hidden');
         }
 
         // ---------- PER-USER WORKSPACE ----------
@@ -1538,13 +1677,18 @@
             thumbCanvas.height = 256;
             const tImg = new Image();
             tImg.onload = () => {
-                thumbCanvas.getContext('2d').drawImage(tImg, 0, 0, 256, 256);
-                exportLogs.unshift({
+                const entry = {
                     fileName,
                     user: currentUserPass || 'GUEST',
                     time: new Date().toLocaleString('th-TH'),
                     thumb: thumbCanvas.toDataURL('image/jpeg', 0.75)
-                });
+                };
+                thumbCanvas.getContext('2d').drawImage(tImg, 0, 0, 256, 256);
+                entry.thumb = thumbCanvas.toDataURL('image/jpeg', 0.75);
+                if (typeof window.cloudAddExportLog === 'function') {
+                    window.cloudAddExportLog(entry);
+                }
+                exportLogs.unshift(entry);
                 if (exportLogs.length > 20) exportLogs = exportLogs.slice(0, 20);
                 try {
                     localStorage.setItem('spx_export_logs', JSON.stringify(exportLogs));
@@ -1557,6 +1701,9 @@
         }
 
         function clearExportLogs() {
+            if (typeof window.cloudClearExportLogs === 'function') {
+                window.cloudClearExportLogs();
+            }
             exportLogs = [];
             localStorage.removeItem('spx_export_logs');
             renderAdminLists();
@@ -1568,6 +1715,9 @@
             const val = input.value.trim();
             if (!val || allowedPasswords.includes(val)) return;
             allowedPasswords.push(val);
+            if (typeof window.cloudSavePasswords === 'function') {
+                window.cloudSavePasswords(allowedPasswords);
+            }
             localStorage.setItem('spx_passwords', JSON.stringify(allowedPasswords));
             input.value = '';
             renderAdminLists();
@@ -1575,6 +1725,9 @@
 
         function removePassword(i) {
             allowedPasswords.splice(i, 1);
+            if (typeof window.cloudSavePasswords === 'function') {
+                window.cloudSavePasswords(allowedPasswords);
+            }
             localStorage.setItem('spx_passwords', JSON.stringify(allowedPasswords));
             renderAdminLists();
         }
