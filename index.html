@@ -497,8 +497,22 @@
                         return false;
                     }
                 };
+
+                window.cloudDeleteOBJ = async (id) => {
+                    if (!db || !cloudUser) return false;
+                    try {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'obj_models', id));
+                        return true;
+                    } catch (e) {
+                        console.error('cloudDeleteOBJ error:', e);
+                        return false;
+                    }
+                };
             } catch (e) {
                 console.warn('Cloud sync disabled:', e);
+                if (typeof window.showToast === 'function') {
+                    window.showToast('เชื่อมต่อ Cloud ไม่สำเร็จ: ' + (e.message || 'ตรวจสอบ Anonymous Auth'));
+                }
             }
         }
         initCloudSync();
