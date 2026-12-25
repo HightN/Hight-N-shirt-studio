@@ -441,18 +441,15 @@
         let cloudOBJModels = [];
 
         async function initCloudSync() {
-            // สำหรับนำไปวางบน GitHub Pages ให้ใส่ค่า config ของโปรเจกต์คุณตรงนี้
-            const manualConfig = null;
-            /*
+            // สำหรับนำไปวางบน GitHub Pages เชื่อมต่อ Firebase ของโปรเจกต์ hightn-shirt-studio แล้ว
             const manualConfig = {
-                apiKey: "YOUR_API_KEY",
-                authDomain: "YOUR_PROJECT.firebaseapp.com",
-                projectId: "YOUR_PROJECT_ID",
-                storageBucket: "YOUR_PROJECT.appspot.com",
-                messagingSenderId: "YOUR_SENDER_ID",
-                appId: "YOUR_APP_ID"
+                apiKey: "AIzaSyAxB0QZfdb4VwLmaLLBbtzvtj9jETkW2t0",
+                authDomain: "hightn-shirt-studio.firebaseapp.com",
+                projectId: "hightn-shirt-studio",
+                storageBucket: "hightn-shirt-studio.firebasestorage.app",
+                messagingSenderId: "985098877711",
+                appId: "1:985098877711:web:65ee116009f3050f759c7a"
             };
-            */
             const hasEnvConfig = typeof __firebase_config !== 'undefined';
             if (!hasEnvConfig && !manualConfig) return;
             try {
