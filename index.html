@@ -473,84 +473,57 @@
                     window._cloudOBJModels = cloudOBJModels;
                     if (typeof window.refreshModelSelectorUI === 'function') window.refreshModelSelectorUI();
                     if (typeof window.renderAdminLists === 'function') window.renderAdminLists();
-                    if (typeof window.showToast === 'function' && cloudOBJModels.length > 0) {
-                        window.showToast(`ซิงก์โมเดล .OBJ ออนไลน์แล้ว (${cloudOBJModels.length} โมเดล)`);
+                    if (typeof window.showToast === 'function') {
+                        window.showToast(`เชื่อมต่อ Cloud แล้ว (${cloudOBJModels.length} โมเดล)`);
                     }
-                }, (err) => console.warn('OBJ sync error:', err));
-
-                // ซิงก์รหัสผ่านผู้ใช้แบบเรียลไทม์
-                const passDoc = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'passwords');
-                onSnapshot(passDoc, (snap) => {
-                    if (snap.exists() && Array.isArray(snap.data().list)) {
-                        window.allowedPasswords = snap.data().list;
-                        if (typeof window.renderAdminLists === 'function') window.renderAdminLists();
+                }, (err) => {
+                    console.warn('OBJ sync error:', err);
+                    if (typeof window.showToast === 'function') {
+                        window.showToast('ซิงก์ Cloud ไม่สำเร็จ: กรุณาเปิด Anonymous & Firestore Test Mode');
                     }
-                }, (err) => console.warn('Pass sync error:', err));
+                });
 
-                // ซิงก์ประวัติการส่งออกแบบเรียลไทม์
-                const expCol = collection(db, 'artifacts', appId, 'public', 'data', 'export_logs');
-                onSnapshot(expCol, (snap) => {
-                    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-                        .sort((a, b) => (b.ts || 0) - (a.ts || 0));
-                    window.exportLogs = list;
-                    if (typeof window.renderAdminLists === 'function') window.renderAdminLists();
-                }, (err) => console.warn('Export log sync error:', err));
-
+                window.cloudSaveOBJ = async (id, name, objText) => {
+                    if (!db || !cloudUser) {
+                        if (typeof window.showToast === 'function') window.showToast('ยังไม่ได้เชื่อมต่อ Cloud (บันทึกแค่ในเครื่องนี้)');
+                        return false;
+                    }
+                    try {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'obj_models', id), { name, objText, updatedAt: Date.now() });
+                        return true;
+                    } catch (e) {
+                        console.error('cloudSaveOBJ error:', e);
+                        if (typeof window.showToast === 'function') window.showToast('อัปโหลดขึ้น Cloud ไม่ผ่าน: ' + (e.message || 'ไฟล์อาจใหญ่เกิน 1MB'));
+                        return false;
+                    }
+                };
             } catch (e) {
-                console.warn('Cloud sync unavailable, using local storage:', e);
+                console.warn('Cloud sync disabled:', e);
             }
         }
-
-        window.cloudSaveOBJ = async (id, name, objText) => {
-            if (!db || !cloudUser) return false;
-            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'obj_models', id), { name, objText, updatedAt: Date.now() });
-            return true;
-        };
-
-        window.cloudDeleteOBJ = async (id) => {
-            if (!db || !cloudUser) return false;
-            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'obj_models', id));
-            return true;
-        };
-
-        window.cloudSavePasswords = async (list) => {
-            if (!db || !cloudUser) return false;
-            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'passwords'), { list, updatedAt: Date.now() });
-            return true;
-        };
-
-        window.cloudAddExportLog = async (entry) => {
-            if (!db || !cloudUser) return false;
-            const id = 'exp_' + Date.now();
-            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'export_logs', id), { ...entry, ts: Date.now() });
-            return true;
-        };
-
-        window.cloudClearExportLogs = async () => {
-            if (!db || !cloudUser || !Array.isArray(window.exportLogs)) return false;
-            for (const item of window.exportLogs) {
-                if (item.id) await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'export_logs', item.id));
-            }
-            return true;
-        };
-
         initCloudSync();
     </script>
 
-    <!-- ==================== MAIN SCRIPT ==================== -->
+    <!-- ==================== MAIN APP SCRIPT ==================== -->
     <script>
-        // ---------- GLOBAL STATE ----------
+        // ---------- GLOBAL CONFIG & STATE ----------
+        const ADMIN_PASS = 'DEV06';
+        let allowedPasswords = JSON.parse(localStorage.getItem('spx_passwords') || '["SPXSHOP"]');
+        let exportLogs = JSON.parse(localStorage.getItem('spx_export_logs') || '[]');
+        let currentUserPass = '';
+        let isAdmin = false;
+
         const canvasSize = 1024;
         const mainCanvas = document.getElementById('mainCanvas');
         const ctx = mainCanvas.getContext('2d');
 
-        // Offscreen paint canvas (รอยแปรง / ถังสี)
+        // เลเยอร์สำหรับรอยแปรงและถังสี (แยกจากรูป/ข้อความที่เพิ่มใหม่)
         const paintCanvas = document.createElement('canvas');
         paintCanvas.width = canvasSize;
         paintCanvas.height = canvasSize;
         const paintCtx = paintCanvas.getContext('2d');
 
-        // Offscreen base+paint canvas เพื่อให้ฟิลเตอร์โทนสีกระทบเฉพาะเสื้อฐานและรอยวาดเท่านั้น
+        // เลเยอร์พักสำหรับใส่ฟิลเตอร์เปลี่ยนสีทั้งโทน
         const toneCanvas = document.createElement('canvas');
         toneCanvas.width = canvasSize;
         toneCanvas.height = canvasSize;
@@ -558,36 +531,29 @@
 
         let layers = [];
         let selectedLayerIndex = -1;
-        let clipboardLayer = null;
         let currentTool = 'move';
         let isDrawing = false;
-        let dragMode = null; // 'move' | 'resize' | 'rotate'
-        let dragStart = { x: 0, y: 0, lx: 0, ly: 0, scale: 100, startAngle: 0, startRot: 0 };
+        let dragMode = null;
+        let dragStart = null;
         let zoomLevel = 1;
+        let clipboardLayer = null;
 
         let historyStack = [];
         let historyIndex = -1;
 
-        const ADMIN_PASS = 'DEV06';
-        let currentUserPass = '';
-        let isAdmin = false;
-        let allowedPasswords = JSON.parse(localStorage.getItem('spx_passwords') || '["SPXSHOP"]');
-        let exportLogs = JSON.parse(localStorage.getItem('spx_export_logs') || '[]');
-        // 3D Preview state
+        // Three.js state
         let scene, camera, renderer, shirtGroup, texture3D, currentOBJModel = null;
-        let isDragging3D = false;
-        let prevMouse3D = { x: 0, y: 0 };
-        let isAutoRotate = false;
+        let isDragging3D = false, isAutoRotate = false, prevMouse3D = { x: 0, y: 0 };
 
-        // ---------- INDEXEDDB (.OBJ MODELS) ----------
-        const OBJ_DB_NAME = 'HightN_OBJ_Library';
+        // ---------- INDEXEDDB FOR .OBJ MODELS ----------
+        const OBJ_DB_NAME = 'HightNOBJModelsDB';
         const OBJ_STORE = 'models';
 
         function openOBJDB() {
             return new Promise((resolve, reject) => {
                 const req = indexedDB.open(OBJ_DB_NAME, 1);
-                req.onupgradeneeded = () => {
-                    const db = req.result;
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
                     if (!db.objectStoreNames.contains(OBJ_STORE)) {
                         db.createObjectStore(OBJ_STORE, { keyPath: 'id' });
                     }
@@ -859,9 +825,14 @@
                     text: l.text,
                     fontFamily: l.fontFamily || 'Inter',
                     color: l.color,
-                    originalSrc: l.type === 'image' ? (l.img?.src || l.originalSrc || '') : '',
-                    x: l.x, y: l.y, w: l.w, h: l.h,
-                    scale: l.scale, rotation: l.rotation, opacity: l.opacity
+                    x: l.x,
+                    y: l.y,
+                    w: l.w,
+                    h: l.h,
+                    scale: l.scale,
+                    rotation: l.rotation,
+                    opacity: l.opacity,
+                    originalSrc: l.type === 'image' ? (l.img?.src || l.originalSrc || '') : ''
                 }));
                 const data = {
                     bgColor: document.getElementById('bgColor').value,
