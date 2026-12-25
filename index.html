@@ -441,9 +441,22 @@
         let cloudOBJModels = [];
 
         async function initCloudSync() {
-            if (typeof __firebase_config === 'undefined') return;
+            // สำหรับนำไปวางบน GitHub Pages ให้ใส่ค่า config ของโปรเจกต์คุณตรงนี้
+            const manualConfig = null;
+            /*
+            const manualConfig = {
+                apiKey: "YOUR_API_KEY",
+                authDomain: "YOUR_PROJECT.firebaseapp.com",
+                projectId: "YOUR_PROJECT_ID",
+                storageBucket: "YOUR_PROJECT.appspot.com",
+                messagingSenderId: "YOUR_SENDER_ID",
+                appId: "YOUR_APP_ID"
+            };
+            */
+            const hasEnvConfig = typeof __firebase_config !== 'undefined';
+            if (!hasEnvConfig && !manualConfig) return;
             try {
-                const firebaseConfig = JSON.parse(__firebase_config);
+                const firebaseConfig = hasEnvConfig ? JSON.parse(__firebase_config) : manualConfig;
                 const app = initializeApp(firebaseConfig);
                 const auth = getAuth(app);
                 db = getFirestore(app);
@@ -463,6 +476,9 @@
                     window._cloudOBJModels = cloudOBJModels;
                     if (typeof window.refreshModelSelectorUI === 'function') window.refreshModelSelectorUI();
                     if (typeof window.renderAdminLists === 'function') window.renderAdminLists();
+                    if (typeof window.showToast === 'function' && cloudOBJModels.length > 0) {
+                        window.showToast(`ซิงก์โมเดล .OBJ ออนไลน์แล้ว (${cloudOBJModels.length} โมเดล)`);
+                    }
                 }, (err) => console.warn('OBJ sync error:', err));
 
                 // ซิงก์รหัสผ่านผู้ใช้แบบเรียลไทม์
