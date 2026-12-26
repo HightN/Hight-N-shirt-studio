@@ -404,16 +404,25 @@
     <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
         <div class="w-full max-w-md bg-gamer-900 border border-amber-500/40 rounded-3xl p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
-                <h2 class="text-base font-bold text-amber-400 flex items-center gap-2"><i data-lucide="download" class="w-5 h-5"></i> ตัวอย่างก่อนส่งออก (.PNG)</h2>
+                <h2 class="text-base font-bold text-amber-400 flex items-center gap-2"><i data-lucide="download" class="w-5 h-5"></i> ส่งออกไฟล์สำหรับ FiveM</h2>
                 <button onclick="closeExportPreview()" class="p-1.5 rounded-lg bg-gamer-850 text-gray-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <div class="checkerboard rounded-2xl border border-gamer-700 p-2 flex items-center justify-center">
-                <img id="exportPreviewImg" src="" alt="Export Preview" class="max-h-72 rounded-xl object-contain">
+                <img id="exportPreviewImg" src="" alt="Export Preview" class="max-h-60 rounded-xl object-contain">
             </div>
-            <div class="flex gap-2">
-                <button onclick="closeExportPreview()" class="flex-1 py-2.5 rounded-xl bg-gamer-850 hover:bg-gamer-800 border border-gamer-700 text-gray-300 text-xs font-semibold cursor-pointer">ยกเลิก</button>
-                <button onclick="downloadPNG()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold cursor-pointer">ดาวน์โหลด .PNG</button>
+            <div class="space-y-2 text-left">
+                <label class="text-[11px] font-semibold text-gray-300 block">ตั้งชื่อไฟล์ (สำหรับใส่ใน OpenIV / .ytd / .ydd)</label>
+                <input type="text" id="exportFileName" value="mp_m_freemode_01^jbib_diff_000_a_uni"
+                    class="w-full px-3 py-2 rounded-xl bg-gamer-850 border border-gamer-700 focus:border-amber-500 outline-none text-xs text-white font-mono">
+                <p class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5 leading-relaxed">
+                    หมายเหตุ: เบราว์เซอร์ไม่สามารถสร้างไฟล์ไบนารี <b>.ydd/.ytd</b> ของ Rockstar ได้โดยตรง กรุณาใช้ไฟล์ <b>.PNG</b> หรือ <b>.DDS</b> ที่ส่งออกนี้ไปกด <b>Replace</b> ใน OpenIV / CodeWalker / Durty Cloth Tool
+                </p>
             </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="downloadPNG()" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold cursor-pointer">ดาวน์โหลด .PNG</button>
+                <button onclick="downloadDDS()" class="py-2.5 rounded-xl bg-gamer-800 hover:bg-gamer-700 border border-amber-500/50 text-amber-300 text-xs font-bold cursor-pointer">ดาวน์โหลด .DDS (YTD)</button>
+            </div>
+            <button onclick="closeExportPreview()" class="w-full py-2 rounded-xl bg-gamer-850 hover:bg-gamer-800 border border-gamer-700 text-gray-300 text-xs font-semibold cursor-pointer">ปิด</button>
         </div>
     </div>
 
@@ -1485,13 +1494,80 @@
 
         function floodFillAt(sx, sy, hex) {
             const x0 = Math.floor(sx), y0 = Math.floor(sy);
-            const r = parseInt(hex.slice(1,3), 16), g = parseInt(hex.slice(3,5), 16), b = parseInt(hex.slice(5,7), 16);
-            paintCtx.fillStyle = `rgb(${r},${g},${b})`;
-            paintCtx.fillRect(0, 0, canvasSize, canvasSize);
+            if (x0 < 0 || x0 >= canvasSize || y0 < 0 || y0 >= canvasSize) return;
+
+            const fillR = parseInt(hex.slice(1, 3), 16);
+            const fillG = parseInt(hex.slice(3, 5), 16);
+            const fillB = parseInt(hex.slice(5, 7), 16);
+
+            // อ่านภาพปัจจุบันจาก toneCanvas (พื้นเสื้อ + ไฟล์เสื้อฐาน + รอยแปรง/ถังสีเดิม)
+            // เพื่อหาขอบเขตของสีเดียวกันที่จะถมทับ
+            const srcData = toneCtx.getImageData(0, 0, canvasSize, canvasSize);
+            const src = srcData.data;
+
+            const startIdx = (y0 * canvasSize + x0) * 4;
+            const targetR = src[startIdx];
+            const targetG = src[startIdx + 1];
+            const targetB = src[startIdx + 2];
+            const targetA = src[startIdx + 3];
+
+            // ถ้าสีที่คลิกเหมือนกับสีที่จะถมอยู่แล้ว ไม่ต้องทำอะไร
+            if (targetR === fillR && targetG === fillG && targetB === fillB && targetA === 255) {
+                return;
+            }
+
+            // เตรียมข้อมูลภาพของ paintCanvas เพื่อเขียนสีที่ถมลงเฉพาะเลเยอร์สีวาด
+            const paintData = paintCtx.getImageData(0, 0, canvasSize, canvasSize);
+            const dst = paintData.data;
+
+            // ค่าความคลาดเคลื่อนของสี (Tolerance) ช่วยให้ถมขอบเนียนขึ้นสำหรับไฟล์เสื้อที่มีการไล่สีเล็กน้อย
+            const tolerance = 32;
+            const visited = new Uint8Array(canvasSize * canvasSize);
+            const stack = [x0, y0];
+            visited[y0 * canvasSize + x0] = 1;
+
+            function matchesTarget(idx) {
+                return Math.abs(src[idx] - targetR) <= tolerance &&
+                       Math.abs(src[idx + 1] - targetG) <= tolerance &&
+                       Math.abs(src[idx + 2] - targetB) <= tolerance &&
+                       Math.abs(src[idx + 3] - targetA) <= tolerance;
+            }
+
+            // อัลกอริทึม Stack-based Flood Fill (4 ทิศทาง)
+            while (stack.length > 0) {
+                const y = stack.pop();
+                const x = stack.pop();
+                const pIdx = (y * canvasSize + x) * 4;
+
+                dst[pIdx] = fillR;
+                dst[pIdx + 1] = fillG;
+                dst[pIdx + 2] = fillB;
+                dst[pIdx + 3] = 255;
+
+                // เช็คพิกเซลซ้าย-ขวา-บน-ล่าง
+                if (x > 0) {
+                    const n = y * canvasSize + (x - 1);
+                    if (!visited[n] && matchesTarget(n * 4)) { visited[n] = 1; stack.push(x - 1, y); }
+                }
+                if (x < canvasSize - 1) {
+                    const n = y * canvasSize + (x + 1);
+                    if (!visited[n] && matchesTarget(n * 4)) { visited[n] = 1; stack.push(x + 1, y); }
+                }
+                if (y > 0) {
+                    const n = (y - 1) * canvasSize + x;
+                    if (!visited[n] && matchesTarget(n * 4)) { visited[n] = 1; stack.push(x, y - 1); }
+                }
+                if (y < canvasSize - 1) {
+                    const n = (y + 1) * canvasSize + x;
+                    if (!visited[n] && matchesTarget(n * 4)) { visited[n] = 1; stack.push(x, y + 1); }
+                }
+            }
+
+            paintCtx.putImageData(paintData, 0, 0);
             render();
             saveHistory();
             saveUserWorkspace();
-            showToast('ถมสีพื้นเรียบร้อย (ไม่ทับโลโก้/ข้อความ)');
+            showToast('ถมสีเฉพาะพื้นที่สีเดียวกันเรียบร้อย');
         }
 
         function startPointer(e) {
@@ -1863,7 +1939,8 @@
         }
 
         function downloadPNG() {
-            const fileName = `fivem_shirt_${Date.now()}.png`;
+            const baseName = (document.getElementById('exportFileName')?.value || '').trim() || `fivem_shirt_${Date.now()}`;
+            const fileName = baseName.endsWith('.png') ? baseName : `${baseName}.png`;
             const dataUrl = document.getElementById('exportPreviewImg').src;
             saveExportLog(fileName, dataUrl);
             const a = document.createElement('a');
@@ -1872,7 +1949,65 @@
             a.click();
             closeExportPreview();
             playSFX('success');
-            showToast('ดาวน์โหลดไฟล์ .PNG เรียบร้อย!');
+            showToast(`ดาวน์โหลด ${fileName} เรียบร้อย!`);
+        }
+
+        function downloadDDS() {
+            // ส่งออกเป็นไฟล์ DDS แบบไม่บีบอัด (A8R8G8B8 / 32-bit BGRA) ขนาด 1024x1024 พร้อมลากใส่ OpenIV (.ytd)
+            const baseName = (document.getElementById('exportFileName')?.value || '').trim() || `fivem_shirt_${Date.now()}`;
+            const fileName = baseName.endsWith('.dds') ? baseName : `${baseName}.dds`;
+            const guideSel = document.getElementById('guideSelect');
+            const prev = guideSel.value;
+            guideSel.value = 'none';
+            render();
+            const imgData = ctx.getImageData(0, 0, canvasSize, canvasSize);
+            const dataUrl = mainCanvas.toDataURL('image/png');
+            guideSel.value = prev;
+            render();
+
+            const w = canvasSize, h = canvasSize;
+            const headerSize = 128;
+            const pixelBytes = w * h * 4;
+            const buffer = new ArrayBuffer(headerSize + pixelBytes);
+            const view = new DataView(buffer);
+            const u8 = new Uint8Array(buffer);
+
+            // DDS Magic "DDS "
+            view.setUint32(0, 0x20534444, true);
+            view.setUint32(4, 124, true); // dwSize
+            view.setUint32(8, 0x0002100F, true); // DDSD_CAPS | HEIGHT | WIDTH | PIXELFORMAT | PITCH
+            view.setUint32(12, h, true);
+            view.setUint32(16, w, true);
+            view.setUint32(20, w * 4, true); // dwPitchOrLinearSize
+            view.setUint32(76, 32, true); // ddspf.dwSize
+            view.setUint32(80, 0x41, true); // DDPF_RGB | DDPF_ALPHAPIXELS
+            view.setUint32(88, 32, true); // dwRGBBitCount
+            view.setUint32(92, 0x00FF0000, true); // R
+            view.setUint32(96, 0x0000FF00, true); // G
+            view.setUint32(100, 0x000000FF, true); // B
+            view.setUint32(104, 0xFF000000, true); // A
+            view.setUint32(108, 0x1000, true); // DDSCAPS_TEXTURE
+
+            const src = imgData.data;
+            let offset = headerSize;
+            for (let i = 0; i < src.length; i += 4) {
+                u8[offset++] = src[i + 2]; // B
+                u8[offset++] = src[i + 1]; // G
+                u8[offset++] = src[i];     // R
+                u8[offset++] = src[i + 3]; // A
+            }
+
+            const blob = new Blob([buffer], { type: 'application/octet-stream' });
+            const url = URL.createObjectURL(blob);
+            saveExportLog(fileName, dataUrl);
+            const a = document.createElement('a');
+            a.download = fileName;
+            a.href = url;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            closeExportPreview();
+            playSFX('success');
+            showToast(`ดาวน์โหลด ${fileName} (สำหรับ OpenIV/.ytd) เรียบร้อย!`);
         }
 
         // ---------- INIT ----------
