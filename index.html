@@ -266,9 +266,9 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button onclick="changeZoom(-0.15)" class="px-2 py-1 rounded-lg bg-gamer-850 border border-gamer-700 text-xs text-gray-300 hover:text-white cursor-pointer">-</button>
-                    <span id="zoomVal" class="text-[11px] text-gray-300 w-10 text-center">100%</span>
-                    <button onclick="changeZoom(0.15)" class="px-2 py-1 rounded-lg bg-gamer-850 border border-gamer-700 text-xs text-gray-300 hover:text-white cursor-pointer">+</button>
+                    <button onclick="changeZoom(-0.15)" class="px-2 py-1 rounded-lg bg-gamer-850 border border-gamer-700 text-xs text-gray-300 hover:text-white cursor-pointer" title="ซูมออก (UV)">-</button>
+                    <button onclick="resetZoom()" id="zoomVal" class="text-[11px] text-gray-300 hover:text-amber-400 w-11 text-center cursor-pointer" title="คลิกเพื่อรีเซ็ตซูม 100%">100%</button>
+                    <button onclick="changeZoom(0.15)" class="px-2 py-1 rounded-lg bg-gamer-850 border border-gamer-700 text-xs text-gray-300 hover:text-white cursor-pointer" title="ซูมเข้า (UV)">+</button>
                     <button id="undoBtn" onclick="undo()" disabled class="p-1.5 rounded-lg bg-gamer-850 border border-gamer-700 text-gray-300 disabled:opacity-40 cursor-pointer" title="ย้อนกลับ"><i data-lucide="undo-2" class="w-3.5 h-3.5"></i></button>
                     <button id="redoBtn" onclick="redo()" disabled class="p-1.5 rounded-lg bg-gamer-850 border border-gamer-700 text-gray-300 disabled:opacity-40 cursor-pointer" title="ทำซ้ำ"><i data-lucide="redo-2" class="w-3.5 h-3.5"></i></button>
                     <button onclick="centerSelectedLayer('x')" class="px-2 py-1 rounded-lg bg-gamer-850 border border-gamer-700 text-[11px] text-gray-300 hover:text-white cursor-pointer">กลาง X</button>
@@ -298,13 +298,19 @@
                         <p class="text-xs text-gray-500">ยังไม่มีโมเดล .OBJ ในระบบ</p>
                         <p class="text-[11px] text-gray-600 mt-0.5">ผู้ดูแลระบบสามารถเพิ่มไฟล์ .OBJ ได้ที่เมนู <span class="text-amber-400">หลังบ้าน</span></p>
                     </div>
-                    <div class="absolute bottom-2 inset-x-0 text-center text-[11px] text-gray-500 pointer-events-none">คลิกลากเพื่อหมุนดูรอบตัวเสื้อ 360°</div>
+                    <div class="absolute bottom-2 inset-x-0 text-center text-[11px] text-gray-500 pointer-events-none">คลิกลากเพื่อหมุนดูรอบตัวเสื้อ 360° • เลื่อนลูกกลิ้งเมาส์เพื่อซูม</div>
+                    <!-- ปุ่มซูม 3D -->
+                    <div class="absolute bottom-3 right-3 z-10 flex items-center gap-1 bg-gamer-900/85 border border-gamer-700 rounded-xl p-1">
+                        <button onclick="zoom3D(0.5)" title="ซูมออก 3D" class="w-7 h-7 rounded-lg hover:bg-gamer-800 text-gray-200 text-sm font-bold cursor-pointer">-</button>
+                        <button onclick="reset3DZoom()" title="รีเซ็ตมุมมอง 3D" class="px-2 h-7 rounded-lg hover:bg-gamer-800 text-[10px] text-amber-300 font-semibold cursor-pointer">รีเซ็ต</button>
+                        <button onclick="zoom3D(-0.5)" title="ซูมเข้า 3D" class="w-7 h-7 rounded-lg hover:bg-gamer-800 text-gray-200 text-sm font-bold cursor-pointer">+</button>
+                    </div>
                 </div>
 
-                <!-- UV 2D EDITOR -->
-                <div id="paneUV" class="flex-1 checkerboard relative overflow-auto flex items-center justify-center p-4 min-h-[320px]">
-                    <div id="canvasWrapper" class="relative shadow-2xl border border-gamer-700 rounded-xl overflow-hidden shrink-0" style="transform-origin: center center;">
-                        <canvas id="mainCanvas" width="1024" height="1024" class="w-[340px] h-[340px] sm:w-[440px] sm:h-[440px] md:w-[480px] md:h-[480px] block cursor-crosshair touch-none"></canvas>
+                <!-- 2D UV EDITOR -->
+                <div id="paneUV" class="flex-1 checkerboard overflow-auto flex items-center justify-center p-4 min-h-[260px] md:min-h-0">
+                    <div id="canvasWrapper" class="relative origin-center transition-transform duration-150 shadow-2xl border border-gamer-700 rounded-2xl overflow-hidden bg-black/40" style="width: min(100%, 560px); aspect-ratio: 1 / 1;">
+                        <canvas id="mainCanvas" width="1024" height="1024" class="w-full h-full block cursor-crosshair touch-none"></canvas>
                     </div>
                 </div>
             </div>
@@ -1679,9 +1685,36 @@
 
         // ---------- VIEW / ZOOM ----------
         function changeZoom(delta) {
-            zoomLevel = Math.max(0.5, Math.min(2.2, zoomLevel + delta));
+            zoomLevel = Math.max(0.4, Math.min(4.0, zoomLevel + delta));
             document.getElementById('canvasWrapper').style.transform = `scale(${zoomLevel})`;
             document.getElementById('zoomVal').textContent = Math.round(zoomLevel * 100) + '%';
+        }
+
+        function resetZoom() {
+            zoomLevel = 1;
+            document.getElementById('canvasWrapper').style.transform = 'scale(1)';
+            document.getElementById('zoomVal').textContent = '100%';
+            const puv = document.getElementById('paneUV');
+            if (puv) { puv.scrollTop = 0; puv.scrollLeft = 0; }
+        }
+
+        // รองรับ Ctrl + Scroll เพื่อซูม UV Editor ได้ทันที
+        document.getElementById('paneUV')?.addEventListener('wheel', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                e.preventDefault();
+                changeZoom(e.deltaY < 0 ? 0.15 : -0.15);
+            }
+        }, { passive: false });
+
+        function zoom3D(delta) {
+            if (!camera) return;
+            camera.position.z = Math.max(1.2, Math.min(9.0, camera.position.z + delta));
+        }
+
+        function reset3DZoom() {
+            if (!camera) return;
+            camera.position.set(0, 0, 4.5);
+            if (shirtGroup) shirtGroup.rotation.set(0, 0, 0);
         }
 
         function setViewMode(mode) {
@@ -1849,6 +1882,11 @@
             texture3D.flipY = true;
 
             container.addEventListener('mousedown', e => { isDragging3D = true; prevMouse3D = { x: e.clientX, y: e.clientY }; });
+            // หมุนลูกกลิ้งเมาส์เพื่อซูมเข้า-ออกในหน้า 3D
+            container.addEventListener('wheel', e => {
+                e.preventDefault();
+                zoom3D(e.deltaY * 0.004);
+            }, { passive: false });
             window.addEventListener('mousemove', e => {
                 if (!isDragging3D) return;
                 shirtGroup.rotation.y += (e.clientX - prevMouse3D.x) * 0.01;
